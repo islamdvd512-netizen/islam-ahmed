@@ -1,0 +1,30 @@
+{
+  "name": "steadfast-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Steadfast partner alerts server: device check-ins, partner alerts, push notifications and signed remote approvals",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "dev": "npm run build && cross-env DATA_DIR=.dev-data PUBLIC_URL=http://localhost:8787 node dist/server.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "test": "vitest run",
+    "e2e": "node scripts/e2e-browser.cjs"
+  },
+  "dependencies": {
+    "web-push": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "cross-env": "^10.1.0",
+    "playwright": "^1.63.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

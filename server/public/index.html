@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f6f5c">
+  <meta name="robots" content="noindex">
+  <title>Steadfast for partners</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/i18n.js"></script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="/icon.svg" alt="" width="32" height="32">
+      <div>
+        <h1 data-t="title">Steadfast for partners</h1>
+        <p class="muted" data-t="tagline"></p>
+      </div>
+    </div>
+    <label class="lang">
+      <span class="sr" data-t="settings.language">Language</span>
+      <select id="lang">
+        <option value="en">English</option>
+        <option value="ar">العربية</option>
+      </select>
+    </label>
+  </header>
+
+  <main>
+    <p id="message" class="message" role="status" aria-live="polite" hidden></p>
+
+    <section id="join" class="card" hidden>
+      <h2 id="join-title" data-t="join.title"></h2>
+      <p data-t="join.text"></p>
+      <form id="join-form">
+        <label><span data-t="join.code"></span>
+          <input id="join-code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" maxlength="14" required dir="ltr">
+        </label>
+        <label id="join-name-row"><span data-t="join.name"></span>
+          <input id="join-name" name="name" autocomplete="nickname" maxlength="60" required>
+        </label>
+        <button type="submit" class="primary" data-t="join.button"></button>
+      </form>
+      <p class="muted small" data-t="join.keep"></p>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div class="row between">
+        <h2 data-t="dash.devices"></h2>
+        <div class="row">
+          <button id="add-device" type="button" data-t="join.addAnother"></button>
+          <button id="refresh" type="button" data-t="dash.refresh"></button>
+        </div>
+      </div>
+      <div id="devices" class="devices"></div>
+
+      <section class="card">
+        <h2 data-t="dash.alerts"></h2>
+        <ol id="alerts" class="alerts"></ol>
+        <button id="more" type="button" hidden data-t="dash.more"></button>
+      </section>
+
+      <section class="card" id="push">
+        <h2 data-t="push.title"></h2>
+        <p id="push-text"></p>
+        <button id="push-toggle" type="button" class="primary"></button>
+      </section>
+
+      <section class="card">
+        <h2 data-t="help.title"></h2>
+        <ul class="help">
+          <li data-t="help.1"></li>
+          <li data-t="help.2"></li>
+          <li data-t="help.3"></li>
+          <li data-t="help.4"></li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2 data-t="settings.title"></h2>
+        <form id="name-form" class="row">
+          <label class="grow"><span data-t="settings.name"></span>
+            <input id="partner-name" maxlength="60" required>
+          </label>
+          <button type="submit" data-t="settings.save"></button>
+        </form>
+        <h3 data-t="settings.fingerprint"></h3>
+        <p class="fingerprint" id="fingerprint" dir="ltr"></p>
+        <p class="muted small" data-t="settings.fingerprintHelp"></p>
+        <button id="delete-account" type="button" class="danger" data-t="settings.delete"></button>
+      </section>
+    </section>
+  </main>
+
+  <template id="device-template">
+    <article class="card device">
+      <div class="row between">
+        <h3 class="device-name"></h3>
+        <span class="badge"></span>
+      </div>
+      <p class="muted device-seen"></p>
+      <ul class="facts"></ul>
+      <div class="requests"></div>
+      <div class="row between device-settings">
+        <label><span data-t="device.offlineAfter"></span>
+          <select class="offline-hours"></select>
+        </label>
+        <button type="button" class="link leave" data-t="device.leave"></button>
+      </div>
+    </article>
+  </template>
+
+  <template id="request-template">
+    <div class="request">
+      <p class="request-title"></p>
+      <p class="request-reason muted"></p>
+      <p class="muted small" data-t="request.tip"></p>
+      <div class="row">
+        <button type="button" class="primary approve" data-t="request.approve"></button>
+        <button type="button" class="deny" data-t="request.deny"></button>
+      </div>
+    </div>
+  </template>
+</body>
+</html>
