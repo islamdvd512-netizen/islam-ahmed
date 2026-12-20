@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { backendFor, handlersFor } from '../src/main/daemon/handlers';
 import { buildInstallScript, buildRemoveScript } from '../src/main/daemon/install';
-import { daemonPaths } from '../src/main/daemon/paths';
+import { daemonPaths, type Endpoint } from '../src/main/daemon/paths';
 import { DaemonClient, serve } from '../src/main/daemon/protocol';
 import type { Script } from '../src/main/enforcement';
 import { SteadfastService } from '../src/main/service';
@@ -78,6 +78,7 @@ describe('socket protocol with a real service', () => {
   let dir: string;
   let close: () => void;
   let client: DaemonClient;
+  let endpoint: Endpoint;
   let removed: boolean;
   let ran: Script[];
   let now: Date;
@@ -89,9 +90,12 @@ describe('socket protocol with a real service', () => {
     now = new Date('2026-01-01T10:00:00Z');
     const service = new SteadfastService(new SettingsStore(join(dir, 'settings.json'), now), 'linux',
       async (s) => { ran.push(s); }, () => now, async () => 'HOSTS\tpresent\nPOLICY\tpresent', { mode: 'service' });
-    const endpoint = { path: join(dir, 'd.sock') };
-    const server = await serve(handlersFor(backendFor(service, () => { removed = true; })), endpoint);
+    // Production uses a Unix socket, and loopback TCP on Windows (where a file path can't be a socket).
+    const listenOn = process.platform === 'win32' ? { host: '127.0.0.1', port: 0 } : { path: join(dir, 'd.sock') };
+    const server = await serve(handlersFor(backendFor(service, () => { removed = true; })), listenOn);
     close = () => server.close();
+    const address = server.address();
+    endpoint = typeof address === 'object' && address ? { host: '127.0.0.1', port: address.port } : listenOn;
     client = new DaemonClient(endpoint);
   });
   afterEach(() => close());
@@ -115,7 +119,7 @@ describe('socket protocol with a real service', () => {
 
   it('drops anything that is not a JSON request (for example HTTP from a web page)', async () => {
     const answer = await new Promise<string>((resolve) => {
-      const socket = createConnection({ path: join(dir, 'd.sock') });
+      const socket = createConnection(endpoint);
       let data = '';
       socket.on('connect', () => socket.write('POST / HTTP/1.1\r\nHost: localhost\r\n\r\n{"method":"disableProtection"}\n'));
       socket.on('data', (d) => { data += d; });
@@ -129,7 +133,9 @@ describe('socket protocol with a real service', () => {
   });
 
   it('reports a service that is not running', async () => {
-    expect(await new DaemonClient({ path: join(dir, 'missing.sock') }).isRunning()).toBe(false);
+    close();
+    expect(await client.isRunning()).toBe(false);
+    close = () => undefined;
   });
 });
 
