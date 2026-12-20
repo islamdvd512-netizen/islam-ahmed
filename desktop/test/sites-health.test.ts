@@ -34,7 +34,9 @@ describe('hosts block in the shell scripts', () => {
   function runAgainst(script: string, hostsFile: string): void {
     const start = script.indexOf('HOSTS_TMP=$(mktemp)');
     const end = script.indexOf('rm -f "$HOSTS_TMP"') + 'rm -f "$HOSTS_TMP"'.length;
-    const part = script.slice(start, end).split('/etc/hosts').join(hostsFile);
+    // Quoted, with forward slashes, so a Windows temp path also works in Git's sh on CI.
+    const target = `'${hostsFile.replace(/\\/g, '/')}'`;
+    const part = script.slice(start, end).split('/etc/hosts').join(target);
     execFileSync('sh', ['-c', part]);
   }
 
