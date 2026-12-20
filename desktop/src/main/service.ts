@@ -1,0 +1,196 @@
+import type { AppState, LockChange, Result } from '../shared/types';
+import { buildDisableScript, buildEnableScript, isSupported, type Script } from './enforcement';
+import {
+  applyLockChange, authorize, consumeAuthorization, isStrengthening, pendingExpiresAt,
+  requestDelay, validateLockChange, type AuthResult,
+} from './lock';
+import { evaluate, probeFor, type HealthProblem } from './health';
+import { getProvider, PROVIDERS } from './providers';
+import { MAX_BLOCKED_SITES, normalizeDomain, SITE_GROUPS } from './sites';
+import type { Settings, SettingsStore } from './store';
+import { resetStreak, summarize } from './streak';
+
+const AUTH_MESSAGES: Record<Exclude<AuthResult, { ok: true }>['code'], string> = {
+  'code-required': 'Your accountability partner needs to enter their code.',
+  'wrong-code': 'That code is not right.',
+  'delay-required': 'Ask to turn it off first, then wait for the waiting time to pass.',
+  'delay-pending': 'The waiting time is not over yet.',
+};
+
+/** All the app's decisions, separate from Electron so they can be tested. */
+export type ProbeRunner = (file: string, args: string[]) => Promise<string>;
+
+export class SteadfastService {
+  private health?: { checkedAt: string; problems: HealthProblem[] };
+
+  constructor(
+    private readonly store: SettingsStore,
+    private readonly platform: string,
+    private readonly run: (script: Script) => Promise<void>,
+    private readonly now: () => Date = () => new Date(),
+    private readonly probe?: ProbeRunner,
+  ) {}
+
+  getState(): AppState {
+    const s = this.store.get();
+    return {
+      platform: this.platform,
+      supported: isSupported(this.platform),
+      dryRun: process.env.STEADFAST_DRY_RUN === '1',
+      protection: { ...s.protection },
+      providers: PROVIDERS.map(({ id, name, description }) => ({ id, name, description })),
+      lock: {
+        mode: s.lock.mode,
+        delayHours: s.lock.delayHours,
+        pendingUntil: s.lock.pendingUntil,
+        pendingExpiresAt: pendingExpiresAt(s.lock),
+        hasPartnerCode: Boolean(s.lock.partner),
+      },
+      streak: summarize(s.streak, this.now()),
+      reasons: [...s.reasons],
+      blockedSites: [...s.blockedSites],
+      siteGroups: SITE_GROUPS.map((g) => ({ ...g, domains: [...g.domains] })),
+      health: s.protection.enabled && this.health
+        ? { checkedAt: this.health.checkedAt, problems: this.health.problems.map((p) => ({ ...p })) }
+        : undefined,
+    };
+  }
+
+  /** Runs the watchdog. Returns the problems found (empty when all is well, or when protection is off). */
+  async checkHealth(): Promise<Result> {
+    const s = this.store.get();
+    const provider = getProvider(s.protection.providerId);
+    if (!s.protection.enabled || !provider || !isSupported(this.platform) || !this.probe) {
+      this.health = undefined;
+      return this.ok();
+    }
+    try {
+      const { file, args } = probeFor(this.platform);
+      const output = await this.probe(file, args);
+      this.health = { checkedAt: this.now().toISOString(), problems: evaluate(output, provider) };
+    } catch (error) {
+      return this.fail(`The protection check could not run: ${(error as Error).message}`);
+    }
+    return this.ok();
+  }
+
+  /** Replaces the block list. Adding is always allowed; removing a site needs the lock's permission. */
+  async setBlockedSites(input: string[], partnerCode?: string): Promise<Result> {
+    if (!Array.isArray(input)) return this.fail('The block list must be a list.');
+    const next: string[] = [];
+    const invalid: string[] = [];
+    for (const raw of input) {
+      if (!String(raw).trim()) continue;
+      const d = normalizeDomain(raw);
+      if (d) { if (!next.includes(d)) next.push(d); } else invalid.push(String(raw).trim().slice(0, 60));
+    }
+    if (invalid.length) return this.fail(`These are not website addresses: ${invalid.slice(0, 5).join(', ')}`);
+    if (next.length > MAX_BLOCKED_SITES) return this.fail(`The block list can hold up to ${MAX_BLOCKED_SITES} sites.`);
+
+    const s = this.store.get();
+    const removing = s.blockedSites.some((d) => !next.includes(d));
+    if (removing && s.protection.enabled) {
+      const auth = authorize(s.lock, this.now(), partnerCode);
+      if (!auth.ok) return this.fail(AUTH_MESSAGES[auth.code], auth.code, auth.availableAt);
+    }
+    if (s.protection.enabled) {
+      const provider = getProvider(s.protection.providerId);
+      if (provider && isSupported(this.platform)) {
+        try {
+          await this.run(buildEnableScript(this.platform, provider, next));
+        } catch (error) {
+          return this.fail(`The block list was not saved: ${(error as Error).message}`);
+        }
+      }
+      if (removing) s.lock = consumeAuthorization(s.lock);
+    }
+    s.blockedSites = next;
+    this.store.save(s);
+    return this.ok();
+  }
+
+  async enableProtection(providerId: string): Promise<Result> {
+    const provider = getProvider(providerId);
+    if (!provider) return this.fail('Unknown filter.');
+    if (!isSupported(this.platform)) return this.fail('This computer is not supported yet.');
+    const s = this.store.get();
+    try {
+      await this.run(buildEnableScript(this.platform, provider, s.blockedSites));
+    } catch (error) {
+      return this.fail(`Protection was not turned on: ${(error as Error).message}`);
+    }
+    s.protection = { enabled: true, providerId: provider.id, enabledAt: s.protection.enabled ? s.protection.enabledAt : this.now().toISOString() };
+    this.store.save(s);
+    await this.checkHealth();
+    return this.ok();
+  }
+
+  requestDisable(): Result {
+    const s = this.store.get();
+    if (s.lock.mode !== 'delay') return this.ok();
+    s.lock = requestDelay(s.lock, this.now());
+    this.store.save(s);
+    return this.ok();
+  }
+
+  cancelDisable(): Result {
+    const s = this.store.get();
+    s.lock = consumeAuthorization(s.lock);
+    this.store.save(s);
+    return this.ok();
+  }
+
+  async disableProtection(partnerCode?: string): Promise<Result> {
+    if (!isSupported(this.platform)) return this.fail('This computer is not supported yet.');
+    const s = this.store.get();
+    const auth = authorize(s.lock, this.now(), partnerCode);
+    if (!auth.ok) return this.fail(AUTH_MESSAGES[auth.code], auth.code, auth.availableAt);
+    try {
+      await this.run(buildDisableScript(this.platform));
+    } catch (error) {
+      return this.fail(`Protection was not turned off: ${(error as Error).message}`);
+    }
+    s.protection = { enabled: false, providerId: s.protection.providerId };
+    s.lock = consumeAuthorization(s.lock);
+    this.store.save(s);
+    this.health = undefined;
+    return this.ok();
+  }
+
+  setLock(change: LockChange, partnerCode?: string): Result {
+    const s = this.store.get();
+    const next = { mode: change.mode, delayHours: Number(change.delayHours ?? s.lock.delayHours), newPartnerCode: change.newPartnerCode };
+    const invalid = validateLockChange(next, s.lock);
+    if (invalid) return this.fail(invalid);
+    if (!isStrengthening(s.lock, next)) {
+      const auth = authorize(s.lock, this.now(), partnerCode);
+      if (!auth.ok) return this.fail(AUTH_MESSAGES[auth.code], auth.code, auth.availableAt);
+    }
+    s.lock = applyLockChange(s.lock, next);
+    this.store.save(s);
+    return this.ok();
+  }
+
+  resetStreak(note?: string): Result {
+    const s = this.store.get();
+    s.streak = resetStreak(s.streak, this.now(), typeof note === 'string' ? note : undefined);
+    this.store.save(s);
+    return this.ok();
+  }
+
+  setReasons(reasons: string[]): Result {
+    if (!Array.isArray(reasons)) return this.fail('Reasons must be a list.');
+    const s: Settings = this.store.get();
+    s.reasons = reasons.map((r) => String(r).trim().slice(0, 300)).filter(Boolean).slice(0, 20);
+    this.store.save(s);
+    return this.ok();
+  }
+
+  private ok(): Result {
+    return { ok: true, state: this.getState() };
+  }
+
+  private fail(error: string, code?: string, availableAt?: string): Result {
+    return { ok: false, error, code, availableAt, state: this.getState() };
+  }
+}

@@ -1,0 +1,43 @@
+name: desktop
+
+on:
+  push:
+    paths: ['desktop/**', '.github/workflows/desktop.yml']
+  pull_request:
+    paths: ['desktop/**', '.github/workflows/desktop.yml']
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - name: Parse the generated PowerShell scripts
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          node -e "const {buildEnableScript,buildDisableScript}=require('./dist/main/enforcement/index.js');const {PROVIDERS}=require('./dist/main/providers.js');const {probeFor}=require('./dist/main/health.js');const fs=require('fs');fs.writeFileSync('enable.ps1',buildEnableScript('win32',PROVIDERS[0],['example.com']).body);fs.writeFileSync('disable.ps1',buildDisableScript('win32').body);fs.writeFileSync('probe.ps1',probeFor('win32').args[3]);"
+          foreach ($f in 'enable.ps1','disable.ps1','probe.ps1') {
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f), [ref]$null, [ref]$errors)
+            if ($errors) { $errors | ForEach-Object { Write-Error $_.ToString() }; exit 1 }
+            "$f parses"
+          }
+      - name: Run the watchdog probe (read-only)
+        if: runner.os != 'Linux'
+        run: node -e "const {probeFor}=require('./dist/main/health.js');const {execFileSync}=require('child_process');const p=probeFor(process.platform);console.log(execFileSync(p.file,p.args,{encoding:'utf8'}))"

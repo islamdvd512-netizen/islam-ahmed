@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Steadfast</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <span>Steadfast</span>
+    </div>
+    <span id="status-pill" class="pill">…</span>
+  </header>
+
+  <main class="grid">
+    <section class="card protection" aria-labelledby="protection-title">
+      <h2 id="protection-title">Protection</h2>
+      <p id="protection-summary" class="lead"></p>
+      <div id="protection-off" hidden>
+        <label class="field">
+          <span>Filter</span>
+          <select id="provider"></select>
+        </label>
+        <p id="provider-description" class="muted"></p>
+        <button id="enable" class="primary">Turn on protection</button>
+        <p class="muted small">Your computer will ask for your administrator password. This changes the internet filter (DNS) for every network and stops browsers from getting around it.</p>
+      </div>
+      <div id="protection-on" hidden>
+        <div id="health" class="health"></div>
+        <ul class="checks">
+          <li>Adult sites blocked on every network</li>
+          <li>SafeSearch forced on Google, Bing and YouTube</li>
+          <li>Private / Incognito windows turned off</li>
+          <li>Browsers can't bypass it with "secure DNS"</li>
+          <li>Other secure-DNS servers blocked</li>
+          <li>Watchdog checks for VPNs, proxies and changes</li>
+        </ul>
+        <div id="disable-area"></div>
+      </div>
+      <p id="unsupported" class="warn" hidden>Protection isn't available on this computer yet.</p>
+      <p id="dry-run" class="warn small" hidden>Development mode: no settings are changed on this computer.</p>
+    </section>
+
+    <section class="card streak" aria-labelledby="streak-title">
+      <h2 id="streak-title">Your streak</h2>
+      <div class="streak-number"><span id="streak-days">0</span><small>days</small></div>
+      <p id="streak-best" class="muted"></p>
+      <button id="slipped" class="ghost">I slipped</button>
+    </section>
+
+    <section class="card urge" aria-labelledby="urge-title">
+      <h2 id="urge-title">Having an urge?</h2>
+      <p class="muted">Urges rise, peak and pass, usually within minutes. Ride this one out with me.</p>
+      <button id="urge" class="primary calm">Help me through it</button>
+    </section>
+
+    <section class="card lock" aria-labelledby="lock-title">
+      <h2 id="lock-title">Lock</h2>
+      <p class="muted">Decide what it takes to turn protection off. A stronger lock protects you in weak moments.</p>
+      <div class="options" role="radiogroup" aria-label="Lock type">
+        <label class="option"><input type="radio" name="lock" value="none"><span><b>No lock</b><br><small>Turn off any time.</small></span></label>
+        <label class="option"><input type="radio" name="lock" value="delay"><span><b>Waiting time</b><br><small>Ask, then wait before you can turn it off.</small></span></label>
+        <label class="option"><input type="radio" name="lock" value="partner"><span><b>Accountability partner</b><br><small>A code only someone you trust knows.</small></span></label>
+      </div>
+      <label class="field" id="delay-field" hidden>
+        <span>Waiting time (hours)</span>
+        <input id="delay-hours" type="number" min="1" max="72" step="1">
+      </label>
+      <div id="partner-fields" hidden>
+        <p class="muted small" id="partner-hint">Hand the computer to your partner and let them type a code you don't see.</p>
+        <label class="field"><span>Partner code</span><input id="partner-code" type="password" autocomplete="new-password"></label>
+        <label class="field"><span>Repeat code</span><input id="partner-code-2" type="password" autocomplete="new-password"></label>
+      </div>
+      <button id="save-lock">Save lock</button>
+    </section>
+
+    <section class="card reasons" aria-labelledby="reasons-title">
+      <h2 id="reasons-title">My reasons</h2>
+      <p class="muted">Why you're doing this. You'll see these when an urge hits. One per line.</p>
+      <textarea id="reasons-text" rows="5"></textarea>
+      <button id="save-reasons">Save reasons</button>
+    </section>
+    <section class="card sites" aria-labelledby="sites-title">
+      <h2 id="sites-title">Block list</h2>
+      <p class="muted">Block more sites, like social media where such content spreads. Adding is always allowed. Removing needs your lock.</p>
+      <div id="site-groups" class="chips"></div>
+      <div class="row add-site">
+        <input id="site-input" placeholder="example.com" aria-label="Website to block">
+        <button id="site-add">Block</button>
+      </div>
+      <ul id="site-list" class="site-list"></ul>
+      <p class="muted small">Subdomains need their own entry (for example m.example.com). Your computer asks for your password when protection is on.</p>
+    </section>
+
+    <section class="card devices" aria-labelledby="devices-title">
+      <h2 id="devices-title">Protect your other devices</h2>
+      <p class="muted">This app protects this computer. Close the other doors too. The key in every step: <b>let someone you trust hold the passwords.</b></p>
+      <div class="device-grid">
+        <div class="device">
+          <h3>Home Wi-Fi router</h3>
+          <ol>
+            <li>Open your router page (often 192.168.1.1, printed on the router).</li>
+            <li>Set DNS to <code>185.228.168.168</code> and <code>185.228.169.168</code>.</li>
+            <li>Let your trusted person change the router password.</li>
+          </ol>
+        </div>
+        <div class="device">
+          <h3>Android phone or tablet</h3>
+          <ol>
+            <li>Settings → search "Private DNS" → hostname <code>family-filter-dns.cleanbrowsing.org</code>.</li>
+            <li>Install Google Family Link with your trusted person as parent: it locks that setting and blocks VPN apps.</li>
+          </ol>
+        </div>
+        <div class="device">
+          <h3>iPhone or iPad</h3>
+          <ol>
+            <li>Settings → Screen Time → Content &amp; Privacy → Web Content → Limit Adult Websites.</li>
+            <li>Set Deleting Apps and Installing Apps to Don't Allow.</li>
+            <li>Your trusted person types the Screen Time passcode.</li>
+          </ol>
+        </div>
+        <div class="device">
+          <h3>Mobile data and social apps</h3>
+          <ol>
+            <li>The router can't protect mobile data: the phone settings above do.</li>
+            <li>In X, Reddit and Telegram, turn off sensitive content, or delete the apps.</li>
+            <li>Never install VPN apps. They undo every filter.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="urge-overlay" class="overlay" hidden>
+    <div class="overlay-inner">
+      <div class="breath" id="breath"><span id="breath-label">Breathe in</span></div>
+      <p class="timer" id="urge-timer">1:30</p>
+      <ul id="urge-reasons" class="urge-reasons"></ul>
+      <div class="ideas">
+        <span>Stand up and walk</span><span>Cold water on your face</span><span>Call or text someone</span>
+        <span>Pray or meditate</span><span>20 push-ups</span><span>Leave the room</span>
+      </div>
+      <button id="urge-done" class="primary">I'm okay now</button>
+    </div>
+  </div>
+
+  <dialog id="dialog">
+    <form method="dialog" id="dialog-form">
+      <h3 id="dialog-title"></h3>
+      <p id="dialog-text"></p>
+      <label class="field" id="dialog-input-field" hidden>
+        <span id="dialog-input-label"></span>
+        <input id="dialog-input">
+      </label>
+      <div class="dialog-actions">
+        <button value="cancel" class="ghost" formnovalidate>Cancel</button>
+        <button value="ok" id="dialog-ok" class="primary">OK</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
