@@ -7,7 +7,7 @@ const { execFileSync } = require('node:child_process');
 const { existsSync, mkdtempSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join, resolve } = require('node:path');
-const { buildInstallScript } = require('../dist/main/daemon/install.js');
+const { buildInstallScript, buildRemoveScript } = require('../dist/main/daemon/install.js');
 const { daemonPaths, MAC_PLIST, LINUX_UNIT } = require('../dist/main/daemon/paths.js');
 const { DaemonClient } = require('../dist/main/daemon/protocol.js');
 
@@ -57,6 +57,12 @@ function showLogs() {
 
   const on = await client.enableProtection('cleanbrowsing-family');
   check('turns protection on (no password prompt)', on.ok, on.ok ? '' : on.error);
+  if (!on.ok) {
+    // Without protection on, the lock checks below would prove nothing. Clean up and stop.
+    showLogs();
+    runAsAdmin(buildRemoveScript(platform));
+    process.exit(1);
+  }
   const health = await client.checkHealth();
   const problems = health.state.health ? health.state.health.problems : [];
   console.log('      health:', JSON.stringify(problems));

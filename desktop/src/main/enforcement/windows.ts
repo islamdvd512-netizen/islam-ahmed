@@ -72,9 +72,14 @@ export function windowsEnableScript(provider: DnsProvider, blockedSites: readonl
 # Family-safe DNS on every connected network adapter.
 $v4 = @(${v4})
 $v6 = @(${v6})
-Get-NetAdapter | Where-Object Status -eq 'Up' | ForEach-Object {
-  try { Set-DnsClientServerAddress -InterfaceIndex $_.ifIndex -ServerAddresses ($v4 + $v6) }
-  catch { Set-DnsClientServerAddress -InterfaceIndex $_.ifIndex -ServerAddresses $v4 }
+# (Inside catch, $_ is the error, so keep the adapter in a variable.)
+foreach ($adapter in @(Get-NetAdapter | Where-Object Status -eq 'Up')) {
+  try { Set-DnsClientServerAddress -InterfaceIndex $adapter.ifIndex -ServerAddresses ($v4 + $v6) }
+  catch {
+    # Some adapters take no IPv6 servers; a few virtual ones take none. The watchdog reports any left over.
+    try { Set-DnsClientServerAddress -InterfaceIndex $adapter.ifIndex -ServerAddresses $v4 }
+    catch { Write-Warning "DNS not set on $($adapter.Name): $($_.Exception.Message)" }
+  }
 }
 Clear-DnsClientCache
 
@@ -90,8 +95,8 @@ Clear-DnsClientCache
 export function windowsDisableScript(): string {
   return `${HEADER}
 # Give DNS back to the network (DHCP).
-Get-NetAdapter | ForEach-Object {
-  Set-DnsClientServerAddress -InterfaceIndex $_.ifIndex -ResetServerAddresses -ErrorAction SilentlyContinue
+foreach ($adapter in @(Get-NetAdapter)) {
+  Set-DnsClientServerAddress -InterfaceIndex $adapter.ifIndex -ResetServerAddresses -ErrorAction SilentlyContinue
 }
 Clear-DnsClientCache
 

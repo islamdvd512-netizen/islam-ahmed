@@ -21,7 +21,10 @@ describe('Windows scripts', () => {
   it('sets the filter DNS, with an IPv4-only fallback', () => {
     for (const ip of [...provider.ipv4, ...provider.ipv6]) expect(enable).toContain(`'${ip}'`);
     expect(enable).toContain('-ServerAddresses ($v4 + $v6)');
-    expect(enable).toContain('catch { Set-DnsClientServerAddress -InterfaceIndex $_.ifIndex -ServerAddresses $v4 }');
+    expect(enable).toContain('try { Set-DnsClientServerAddress -InterfaceIndex $adapter.ifIndex -ServerAddresses $v4 }');
+    // Inside a catch block PowerShell's $_ is the error, not the adapter (this broke on a real Windows machine).
+    expect(enable).not.toContain('$_.ifIndex');
+    expect(disable).not.toContain('$_.ifIndex');
   });
 
   it('locks browser settings', () => {
