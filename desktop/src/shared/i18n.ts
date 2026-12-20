@@ -254,6 +254,8 @@ const en = {
   'error.cloudNoPartner': 'That partner is not on the list.',
   'error.cloudAction': 'Unknown request.',
   'error.cloudNoTrusted': 'Trust a partner first.',
+  'update.readyTitle': 'Steadfast update ready',
+  'update.readyBody': 'Version {version} installs when you quit the app. Click to install now.',
 } as const satisfies Record<string, Entry>;
 
 export type Key = keyof typeof en;
@@ -498,6 +500,8 @@ const ar: Record<Key, Entry> = {
   'error.cloudNoPartner': 'هذا الشريك ليس في القائمة.',
   'error.cloudAction': 'طلب غير معروف.',
   'error.cloudNoTrusted': 'اعتمد شريكًا أولًا.',
+  'update.readyTitle': 'تحديث ثبات جاهز',
+  'update.readyBody': 'سيُثبَّت الإصدار {version} عند إغلاق التطبيق. انقر للتثبيت الآن.',
 };
 
 const DICTS: Record<Lang, Record<Key, Entry>> = { en, ar };

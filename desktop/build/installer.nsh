@@ -10,3 +10,10 @@
     ${endIf}
   ${endIf}
 !macroend
+
+; After an install or update, start the background service again so it runs the new version.
+; (The installer stops it to replace the files; if it isn't installed, this does nothing.)
+!macro customInstall
+  nsExec::Exec 'schtasks.exe /Run /TN "\Steadfast\Steadfast"'
+  Pop $0
+!macroend

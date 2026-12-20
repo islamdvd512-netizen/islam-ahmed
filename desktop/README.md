@@ -69,7 +69,24 @@ npm test
 npm run dist         # installers in ./release (NSIS on Windows, DMG on macOS, AppImage on Linux)
 ```
 
-Build installers on the operating system they target. Signed installers need a code-signing certificate (Windows) and an Apple Developer ID (macOS).
+Build installers on the operating system they target.
+
+## Releases and updates
+
+- Push a tag such as `v0.2.0` (it must match `version` in `package.json`). The **Release** workflow builds the installers on Windows, macOS and Linux and uploads them to a **draft** GitHub release, together with the update files (`latest.yml`, `latest-mac.yml`, `latest-linux.yml`). It also publishes the partner server image to `ghcr.io`.
+- Check the draft and publish it. Installed copies look for updates a minute after starting and then every 6 hours, download in the background, and install when the app quits (or when the "update ready" notice is clicked). On Linux only the AppImage updates itself; the .deb is updated by installing the new one.
+- Updates are off in development, and when `STEADFAST_NO_UPDATES=1` is set.
+- After an update on Windows the installer restarts the background service, so protection isn't left without its watchdog.
+
+**Signing.** The workflow signs only when these repository secrets exist, and builds unsigned installers otherwise:
+
+| Secret | For |
+|---|---|
+| `WIN_CSC_LINK`, `WIN_CSC_KEY_PASSWORD` | Windows code-signing certificate (base64 .pfx) and its password |
+| `MAC_CSC_LINK`, `MAC_CSC_KEY_PASSWORD` | Apple Developer ID Application certificate (base64 .p12) and its password |
+| `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID` | Apple notarization |
+
+Unsigned builds work, but Windows SmartScreen and macOS Gatekeeper warn about them, and macOS won't update an unsigned app automatically. Certificates come from the project owner's own Apple Developer and code-signing accounts; never commit them.
 
 ## How it works
 
@@ -103,4 +120,4 @@ Safety rules in the code:
 - Without the background service, the lock lives in the user's own settings file.
 - DNS-over-HTTPS to an unknown server by IP address can't be blocked by hostname.
 - Linux support is experimental: it uses systemd-resolved, and other per-link DNS can still answer. The background service needs the .deb (or a source install), not the AppImage.
-- The Windows and macOS scripts are syntax-checked and their hosts-file logic is tested, but they still need a test pass on real Windows and macOS machines before release.
+- CI installs and removes protection for real on Windows, macOS and Linux runners, and checks that blocked sites stop resolving. A pass on ordinary home computers (different network adapters, VPN clients, antivirus) is still worth doing before a wide release.

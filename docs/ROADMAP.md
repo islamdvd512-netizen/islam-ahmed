@@ -97,8 +97,9 @@ One honest rule shapes everything below. **No blocker can be 100% impossible to 
 | Feature | Status |
 |---|---|
 | Unit tests, CI on Windows, macOS and Linux | ✅ |
-| Testing on real Windows and Mac machines | 🔜 |
-| Signed installers and automatic updates | 🔜 |
+| Real install and removal tested in CI on Windows, macOS and Linux | ✅ (home machines still to try) |
+| Release workflow, automatic updates | ✅ |
+| Signed and notarized installers | 🔜 (workflow ready; needs the owner's certificates) |
 | Accessibility review (keyboard, screen readers, contrast) | 📋 |
 | Opt-in crash reports | 📋 |
 
@@ -106,7 +107,7 @@ One honest rule shapes everything below. **No blocker can be 100% impossible to 
 
 1. ~~Privileged background service + uninstall protection~~ ✅ done.
 2. ~~Partner alerts: partner app, alerts, remote approval~~ ✅ done (server in `server/`). Billing for the paid tier is still to do.
-3. **Real-machine testing, signing, auto-update → first public release.**
+3. ~~Release workflow and auto-update~~ ✅ done. Signing needs the owner's certificates.
 4. **Browser extension with on-device image filtering.** Closes the gap inside allowed sites.
 5. **Android**, then **iPhone/iPad**.
 6. **Recovery program** (insights, course, faith mode), then more languages.

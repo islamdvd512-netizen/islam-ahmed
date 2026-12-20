@@ -16,6 +16,7 @@ import { evaluate, probeFor } from './health';
 import { getProvider } from './providers';
 import { SteadfastService } from './service';
 import { SettingsStore } from './store';
+import { startUpdates } from './updates';
 
 /** How often the app checks protection (the background service checks on its own, more often). */
 const WATCHDOG_MS = 5 * 60 * 1000;
@@ -272,6 +273,7 @@ async function start(): Promise<void> {
   if (uninstallMode) return;
   app.on('activate', showWindow);
   syncer.start();
+  startUpdates(() => localStore.get().language);
   await watchdog();
   setInterval(() => void watchdog(), WATCHDOG_MS);
 }

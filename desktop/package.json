@@ -3,6 +3,10 @@
   "productName": "Steadfast",
   "version": "0.1.0",
   "description": "Blocks adult content on your computer and supports your recovery.",
+  "homepage": "https://github.com/islamdvd512-netizen/islam-ahmed",
+  "author": {
+    "name": "Steadfast"
+  },
   "private": true,
   "main": "dist/main/main.js",
   "scripts": {
@@ -31,7 +35,10 @@
       "target": "nsis"
     },
     "mac": {
-      "target": "dmg",
+      "target": [
+        "dmg",
+        "zip"
+      ],
       "category": "public.app-category.healthcare-fitness"
     },
     "linux": {
@@ -40,7 +47,8 @@
         "deb"
       ],
       "category": "Utility",
-      "maintainer": "Steadfast"
+      "maintainer": "Steadfast",
+      "syncDesktopName": true
     },
     "asarUnpack": [
       "dist/main/**",
@@ -52,7 +60,15 @@
       "perMachine": true,
       "allowToChangeInstallationDirectory": false,
       "include": "build/installer.nsh"
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "islamdvd512-netizen",
+        "repo": "islam-ahmed",
+        "releaseType": "draft"
+      }
+    ]
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
@@ -63,6 +79,13 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@vscode/sudo-prompt": "^9.3.2"
-  }
+    "@vscode/sudo-prompt": "^9.3.2",
+    "electron-updater": "^6.8.11"
+  },
+  "overrides": {
+    "electron-updater": {
+      "semver": "^7.8.6"
+    }
+  },
+  "desktopName": "steadfast.desktop"
 }
