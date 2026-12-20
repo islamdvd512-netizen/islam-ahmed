@@ -11,6 +11,7 @@ export interface ProviderInfo {
 }
 
 export interface AppState {
+  language: import('./i18n').Lang;
   platform: string;
   supported: boolean;
   /** True when the app only prints the scripts instead of running them (development). */
@@ -69,6 +70,7 @@ export interface SteadfastApi {
   resetStreak(note?: string): Promise<Result>;
   setReasons(reasons: string[]): Promise<Result>;
   setBlockedSites(sites: string[], partnerCode?: string): Promise<Result>;
+  setLanguage(language: string): Promise<Result>;
   checkHealth(): Promise<Result>;
   /** Called when the main process has new state (for example after a background check). */
   onStateChanged(listener: () => void): void;

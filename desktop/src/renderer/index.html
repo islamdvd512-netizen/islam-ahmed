@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:">
@@ -8,143 +8,125 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <!-- Text comes from src/shared/i18n.ts: data-i18n (text), data-i18n-rich (**bold**, `code`),
+       data-i18n-steps (one list item per line), data-i18n-placeholder, data-i18n-aria. -->
   <header class="topbar">
     <div class="brand">
       <span class="mark" aria-hidden="true"></span>
-      <span>Steadfast</span>
+      <span data-i18n="app.name"></span>
     </div>
-    <span id="status-pill" class="pill">…</span>
+    <div class="topbar-end">
+      <select id="language" class="language" data-i18n-aria="lang.label">
+        <option value="en" lang="en">English</option>
+        <option value="ar" lang="ar">العربية</option>
+      </select>
+      <span id="status-pill" class="pill"></span>
+    </div>
   </header>
 
   <main class="grid">
     <section class="card protection" aria-labelledby="protection-title">
-      <h2 id="protection-title">Protection</h2>
+      <h2 id="protection-title" data-i18n="protection.title"></h2>
       <p id="protection-summary" class="lead"></p>
       <div id="protection-off" hidden>
         <label class="field">
-          <span>Filter</span>
+          <span data-i18n="protection.filter"></span>
           <select id="provider"></select>
         </label>
         <p id="provider-description" class="muted"></p>
-        <button id="enable" class="primary">Turn on protection</button>
-        <p class="muted small">Your computer will ask for your administrator password. This changes the internet filter (DNS) for every network and stops browsers from getting around it.</p>
+        <button id="enable" class="primary" data-i18n="protection.turnOn"></button>
+        <p class="muted small" data-i18n="protection.adminNote"></p>
       </div>
       <div id="protection-on" hidden>
         <div id="health" class="health"></div>
         <ul class="checks">
-          <li>Adult sites blocked on every network</li>
-          <li>SafeSearch forced on Google, Bing and YouTube</li>
-          <li>Private / Incognito windows turned off</li>
-          <li>Browsers can't bypass it with "secure DNS"</li>
-          <li>Other secure-DNS servers blocked</li>
-          <li>Watchdog checks for VPNs, proxies and changes</li>
+          <li data-i18n="check.sites"></li>
+          <li data-i18n="check.safesearch"></li>
+          <li data-i18n="check.private"></li>
+          <li data-i18n="check.doh"></li>
+          <li data-i18n="check.dohServers"></li>
+          <li data-i18n="check.watchdog"></li>
         </ul>
         <div id="disable-area"></div>
       </div>
-      <p id="unsupported" class="warn" hidden>Protection isn't available on this computer yet.</p>
-      <p id="dry-run" class="warn small" hidden>Development mode: no settings are changed on this computer.</p>
+      <p id="unsupported" class="warn" hidden data-i18n="protection.unsupported"></p>
+      <p id="dry-run" class="warn small" hidden data-i18n="protection.dryRun"></p>
     </section>
 
     <section class="card streak" aria-labelledby="streak-title">
-      <h2 id="streak-title">Your streak</h2>
-      <div class="streak-number"><span id="streak-days">0</span><small>days</small></div>
+      <h2 id="streak-title" data-i18n="streak.title"></h2>
+      <div class="streak-number"><span id="streak-days">0</span><small id="streak-unit"></small></div>
       <p id="streak-best" class="muted"></p>
-      <button id="slipped" class="ghost">I slipped</button>
+      <button id="slipped" class="ghost" data-i18n="streak.slipped"></button>
     </section>
 
     <section class="card urge" aria-labelledby="urge-title">
-      <h2 id="urge-title">Having an urge?</h2>
-      <p class="muted">Urges rise, peak and pass, usually within minutes. Ride this one out with me.</p>
-      <button id="urge" class="primary calm">Help me through it</button>
+      <h2 id="urge-title" data-i18n="urge.title"></h2>
+      <p class="muted" data-i18n="urge.text"></p>
+      <button id="urge" class="primary calm" data-i18n="urge.button"></button>
     </section>
 
     <section class="card lock" aria-labelledby="lock-title">
-      <h2 id="lock-title">Lock</h2>
-      <p class="muted">Decide what it takes to turn protection off. A stronger lock protects you in weak moments.</p>
-      <div class="options" role="radiogroup" aria-label="Lock type">
-        <label class="option"><input type="radio" name="lock" value="none"><span><b>No lock</b><br><small>Turn off any time.</small></span></label>
-        <label class="option"><input type="radio" name="lock" value="delay"><span><b>Waiting time</b><br><small>Ask, then wait before you can turn it off.</small></span></label>
-        <label class="option"><input type="radio" name="lock" value="partner"><span><b>Accountability partner</b><br><small>A code only someone you trust knows.</small></span></label>
+      <h2 id="lock-title" data-i18n="lock.title"></h2>
+      <p class="muted" data-i18n="lock.desc"></p>
+      <div class="options" role="radiogroup" aria-labelledby="lock-title">
+        <label class="option"><input type="radio" name="lock" value="none"><span><b data-i18n="lock.none"></b><br><small data-i18n="lock.noneDesc"></small></span></label>
+        <label class="option"><input type="radio" name="lock" value="delay"><span><b data-i18n="lock.delay"></b><br><small data-i18n="lock.delayDesc"></small></span></label>
+        <label class="option"><input type="radio" name="lock" value="partner"><span><b data-i18n="lock.partner"></b><br><small data-i18n="lock.partnerDesc"></small></span></label>
       </div>
       <label class="field" id="delay-field" hidden>
-        <span>Waiting time (hours)</span>
-        <input id="delay-hours" type="number" min="1" max="72" step="1">
+        <span data-i18n="lock.delayHours"></span>
+        <input id="delay-hours" type="number" min="1" max="72" step="1" dir="ltr">
       </label>
       <div id="partner-fields" hidden>
-        <p class="muted small" id="partner-hint">Hand the computer to your partner and let them type a code you don't see.</p>
-        <label class="field"><span>Partner code</span><input id="partner-code" type="password" autocomplete="new-password"></label>
-        <label class="field"><span>Repeat code</span><input id="partner-code-2" type="password" autocomplete="new-password"></label>
+        <p class="muted small" id="partner-hint"></p>
+        <label class="field"><span data-i18n="partner.codeLabel"></span><input id="partner-code" type="password" autocomplete="new-password"></label>
+        <label class="field"><span data-i18n="lock.repeatCode"></span><input id="partner-code-2" type="password" autocomplete="new-password"></label>
       </div>
-      <button id="save-lock">Save lock</button>
+      <button id="save-lock" data-i18n="lock.save"></button>
     </section>
 
     <section class="card reasons" aria-labelledby="reasons-title">
-      <h2 id="reasons-title">My reasons</h2>
-      <p class="muted">Why you're doing this. You'll see these when an urge hits. One per line.</p>
-      <textarea id="reasons-text" rows="5"></textarea>
-      <button id="save-reasons">Save reasons</button>
+      <h2 id="reasons-title" data-i18n="reasons.title"></h2>
+      <p class="muted" data-i18n="reasons.desc"></p>
+      <textarea id="reasons-text" rows="5" dir="auto"></textarea>
+      <button id="save-reasons" data-i18n="reasons.save"></button>
     </section>
+
     <section class="card sites" aria-labelledby="sites-title">
-      <h2 id="sites-title">Block list</h2>
-      <p class="muted">Block more sites, like social media where such content spreads. Adding is always allowed. Removing needs your lock.</p>
+      <h2 id="sites-title" data-i18n="sites.title"></h2>
+      <p class="muted" data-i18n="sites.desc"></p>
       <div id="site-groups" class="chips"></div>
       <div class="row add-site">
-        <input id="site-input" placeholder="example.com" aria-label="Website to block">
-        <button id="site-add">Block</button>
+        <input id="site-input" dir="ltr" data-i18n-placeholder="sites.placeholder" data-i18n-aria="sites.aria">
+        <button id="site-add" data-i18n="sites.block"></button>
       </div>
       <ul id="site-list" class="site-list"></ul>
-      <p class="muted small">Subdomains need their own entry (for example m.example.com). Your computer asks for your password when protection is on.</p>
+      <p class="muted small" data-i18n="sites.hint"></p>
     </section>
 
     <section class="card devices" aria-labelledby="devices-title">
-      <h2 id="devices-title">Protect your other devices</h2>
-      <p class="muted">This app protects this computer. Close the other doors too. The key in every step: <b>let someone you trust hold the passwords.</b></p>
+      <h2 id="devices-title" data-i18n="devices.title"></h2>
+      <p class="muted" data-i18n-rich="devices.intro"></p>
       <div class="device-grid">
-        <div class="device">
-          <h3>Home Wi-Fi router</h3>
-          <ol>
-            <li>Open your router page (often 192.168.1.1, printed on the router).</li>
-            <li>Set DNS to <code>185.228.168.168</code> and <code>185.228.169.168</code>.</li>
-            <li>Let your trusted person change the router password.</li>
-          </ol>
-        </div>
-        <div class="device">
-          <h3>Android phone or tablet</h3>
-          <ol>
-            <li>Settings → search "Private DNS" → hostname <code>family-filter-dns.cleanbrowsing.org</code>.</li>
-            <li>Install Google Family Link with your trusted person as parent: it locks that setting and blocks VPN apps.</li>
-          </ol>
-        </div>
-        <div class="device">
-          <h3>iPhone or iPad</h3>
-          <ol>
-            <li>Settings → Screen Time → Content &amp; Privacy → Web Content → Limit Adult Websites.</li>
-            <li>Set Deleting Apps and Installing Apps to Don't Allow.</li>
-            <li>Your trusted person types the Screen Time passcode.</li>
-          </ol>
-        </div>
-        <div class="device">
-          <h3>Mobile data and social apps</h3>
-          <ol>
-            <li>The router can't protect mobile data: the phone settings above do.</li>
-            <li>In X, Reddit and Telegram, turn off sensitive content, or delete the apps.</li>
-            <li>Never install VPN apps. They undo every filter.</li>
-          </ol>
-        </div>
+        <div class="device"><h3 data-i18n="devices.router"></h3><ol data-i18n-steps="devices.routerSteps"></ol></div>
+        <div class="device"><h3 data-i18n="devices.android"></h3><ol data-i18n-steps="devices.androidSteps"></ol></div>
+        <div class="device"><h3 data-i18n="devices.ios"></h3><ol data-i18n-steps="devices.iosSteps"></ol></div>
+        <div class="device"><h3 data-i18n="devices.mobile"></h3><ol data-i18n-steps="devices.mobileSteps"></ol></div>
       </div>
     </section>
   </main>
 
   <div id="urge-overlay" class="overlay" hidden>
     <div class="overlay-inner">
-      <div class="breath" id="breath"><span id="breath-label">Breathe in</span></div>
-      <p class="timer" id="urge-timer">1:30</p>
-      <ul id="urge-reasons" class="urge-reasons"></ul>
+      <div class="breath" id="breath"><span id="breath-label"></span></div>
+      <p class="timer" id="urge-timer" dir="ltr">1:30</p>
+      <ul id="urge-reasons" class="urge-reasons" dir="auto"></ul>
       <div class="ideas">
-        <span>Stand up and walk</span><span>Cold water on your face</span><span>Call or text someone</span>
-        <span>Pray or meditate</span><span>20 push-ups</span><span>Leave the room</span>
+        <span data-i18n="urge.idea1"></span><span data-i18n="urge.idea2"></span><span data-i18n="urge.idea3"></span>
+        <span data-i18n="urge.idea4"></span><span data-i18n="urge.idea5"></span><span data-i18n="urge.idea6"></span>
       </div>
-      <button id="urge-done" class="primary">I'm okay now</button>
+      <button id="urge-done" class="primary" data-i18n="urge.okay"></button>
     </div>
   </div>
 
@@ -154,11 +136,11 @@
       <p id="dialog-text"></p>
       <label class="field" id="dialog-input-field" hidden>
         <span id="dialog-input-label"></span>
-        <input id="dialog-input">
+        <input id="dialog-input" dir="auto">
       </label>
       <div class="dialog-actions">
-        <button value="cancel" class="ghost" formnovalidate>Cancel</button>
-        <button value="ok" id="dialog-ok" class="primary">OK</button>
+        <button value="cancel" class="ghost" formnovalidate data-i18n="common.cancel"></button>
+        <button value="ok" id="dialog-ok" class="primary"></button>
       </div>
     </form>
   </dialog>

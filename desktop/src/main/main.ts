@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process';
 import { join } from 'node:path';
 import { app, BrowserWindow, ipcMain, Notification, shell } from 'electron';
+import { detectLang } from '../shared/i18n';
 import type { LockChange } from '../shared/types';
 import { runElevated } from './elevate';
 import { SteadfastService } from './service';
@@ -36,7 +37,7 @@ function createWindow(): void {
     height: 820,
     minWidth: 760,
     minHeight: 600,
-    title: 'Steadfast',
+    title: service.t('app.name'),
     backgroundColor: '#0f1a1c',
     webPreferences: {
       preload: join(__dirname, '../preload/preload.js'),
@@ -52,7 +53,7 @@ function createWindow(): void {
     if (url.startsWith('https://')) void shell.openExternal(url);
     return { action: 'deny' };
   });
-  void win.loadFile(join(__dirname, '../renderer/index.html'));
+  void win.loadFile(join(__dirname, '../web/renderer/index.html'));
 }
 
 /** Background check. Alerts once per new set of problems, even when the window is closed. */
@@ -61,9 +62,10 @@ async function watchdog(): Promise<void> {
   const problems = result.state.health?.problems ?? [];
   const key = problems.map((p) => p.message).join('|');
   if (problems.length && key !== lastAlert && Notification.isSupported()) {
+    const more = problems.length > 1 ? service.t('notify.more', { count: problems.length - 1 }) : '';
     const note = new Notification({
-      title: 'Steadfast: protection was weakened',
-      body: `${problems[0].message}${problems.length > 1 ? ` (+${problems.length - 1} more)` : ''} Open Steadfast to fix it.`,
+      title: service.t('notify.title'),
+      body: service.t('notify.body', { problem: problems[0].message, more }),
     });
     note.on('click', showWindow);
     note.show();
@@ -91,6 +93,11 @@ function registerIpc(): void {
   ipcMain.handle('reasons:set', (_e, reasons: string[]) => service.setReasons(reasons));
   ipcMain.handle('sites:set', (_e, sites: string[], code?: string) => service.setBlockedSites(sites, typeof code === 'string' ? code : undefined));
   ipcMain.handle('health:check', () => service.checkHealth());
+  ipcMain.handle('language:set', async (_e, language: string) => {
+    const result = service.setLanguage(language);
+    // Watchdog messages are kept as keys, so a fresh state is already in the new language.
+    return result;
+  });
 }
 
 /** While protection is on, start with the computer so the watchdog keeps running. */
@@ -105,7 +112,8 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   app.on('second-instance', showWindow);
   void app.whenReady().then(async () => {
-    const store = new SettingsStore(join(app.getPath('userData'), 'settings.json'));
+    const systemLocale = app.getPreferredSystemLanguages()[0] ?? app.getLocale();
+    const store = new SettingsStore(join(app.getPath('userData'), 'settings.json'), new Date(), detectLang(systemLocale));
     service = new SteadfastService(store, process.platform, runElevated, () => new Date(), runProbe);
     registerIpc();
     if (!process.argv.includes('--background')) createWindow();

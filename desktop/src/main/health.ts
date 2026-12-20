@@ -1,3 +1,4 @@
+import type { Key, Params } from '../shared/i18n';
 import type { Platform } from '../shared/types';
 import { HOSTS_BEGIN } from './enforcement/hosts';
 import type { DnsProvider } from './providers';
@@ -16,7 +17,8 @@ export interface Probe { file: string; args: string[] }
 
 export interface HealthProblem {
   kind: 'dns' | 'vpn' | 'proxy' | 'hosts' | 'policy';
-  message: string;
+  key: Key;
+  params?: Params;
   /** Re-applying protection fixes it (a VPN or proxy must be turned off by the user). */
   fixable: boolean;
 }
@@ -81,27 +83,27 @@ export function evaluate(output: string, provider: DnsProvider): HealthProblem[]
     switch (kind) {
       case 'DNS': {
         if (b === 'dhcp' || (!b && a === 'Global')) {
-          problems.push({ kind: 'dns', message: `${a} is not using the filter.`, fixable: true });
+          problems.push({ kind: 'dns', key: 'health.dnsNotFiltered', params: { name: a }, fixable: true });
           break;
         }
         const foreign = b.split(',').map((s) => s.trim().toLowerCase()).filter((s) => s && !isPlaceholder(s) && !allowed.has(s.replace(/%\d+$/, '')));
-        if (foreign.length) problems.push({ kind: 'dns', message: `${a} uses a different DNS (${foreign.join(', ')}).`, fixable: true });
+        if (foreign.length) problems.push({ kind: 'dns', key: 'health.dnsOther', params: { name: a, servers: foreign.join(', ') }, fixable: true });
         break;
       }
       case 'VPN':
         if (a && !vpns.has(a)) {
           vpns.add(a);
-          problems.push({ kind: 'vpn', message: `A VPN is connected (${a}). VPNs get around the filter: disconnect and uninstall it.`, fixable: false });
+          problems.push({ kind: 'vpn', key: 'health.vpn', params: { name: a }, fixable: false });
         }
         break;
       case 'PROXY':
-        problems.push({ kind: 'proxy', message: `A proxy is turned on (${a}). Proxies get around the filter: turn it off in your network settings.`, fixable: false });
+        problems.push({ kind: 'proxy', key: 'health.proxy', params: { name: a }, fixable: false });
         break;
       case 'HOSTS':
-        if (a === 'missing') problems.push({ kind: 'hosts', message: 'The block list was removed from the hosts file.', fixable: true });
+        if (a === 'missing') problems.push({ kind: 'hosts', key: 'health.hosts', fixable: true });
         break;
       case 'POLICY':
-        if (a === 'missing') problems.push({ kind: 'policy', message: 'The browser locks were removed.', fixable: true });
+        if (a === 'missing') problems.push({ kind: 'policy', key: 'health.policy', fixable: true });
         break;
     }
   }

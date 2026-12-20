@@ -12,6 +12,7 @@ const api: SteadfastApi = {
   setReasons: (reasons) => ipcRenderer.invoke('reasons:set', reasons),
   setBlockedSites: (sites, code) => ipcRenderer.invoke('sites:set', sites, code),
   checkHealth: () => ipcRenderer.invoke('health:check'),
+  setLanguage: (language) => ipcRenderer.invoke('language:set', language),
   onStateChanged: (listener) => { ipcRenderer.on('state:changed', () => listener()); },
 };
 

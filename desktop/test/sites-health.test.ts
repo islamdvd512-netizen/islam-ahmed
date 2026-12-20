@@ -97,7 +97,8 @@ describe('watchdog evaluation', () => {
     ].join('\n');
     const problems = evaluate(output, provider);
     expect(problems.map((p) => p.kind)).toEqual(['dns', 'dns', 'vpn', 'proxy', 'hosts', 'policy']);
-    expect(problems[0].message).toContain('8.8.8.8');
+    expect(problems[0]).toMatchObject({ key: 'health.dnsOther', params: { name: 'Wi-Fi', servers: '8.8.8.8' } });
+    expect(problems[1]).toMatchObject({ key: 'health.dnsNotFiltered', params: { name: 'Thunderbolt Bridge' } });
     expect(problems.find((p) => p.kind === 'vpn')?.fixable).toBe(false);
     expect(problems.find((p) => p.kind === 'hosts')?.fixable).toBe(true);
   });

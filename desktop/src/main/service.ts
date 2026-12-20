@@ -1,3 +1,4 @@
+import { DEFAULT_REASONS, isLang, t, type Key, type Lang, type Params } from '../shared/i18n';
 import type { AppState, LockChange, Result } from '../shared/types';
 import { buildDisableScript, buildEnableScript, isSupported, type Script } from './enforcement';
 import {
@@ -10,12 +11,7 @@ import { MAX_BLOCKED_SITES, normalizeDomain, SITE_GROUPS } from './sites';
 import type { Settings, SettingsStore } from './store';
 import { resetStreak, summarize } from './streak';
 
-const AUTH_MESSAGES: Record<Exclude<AuthResult, { ok: true }>['code'], string> = {
-  'code-required': 'Your accountability partner needs to enter their code.',
-  'wrong-code': 'That code is not right.',
-  'delay-required': 'Ask to turn it off first, then wait for the waiting time to pass.',
-  'delay-pending': 'The waiting time is not over yet.',
-};
+type AuthFailure = Exclude<AuthResult, { ok: true }>;
 
 /** All the app's decisions, separate from Electron so they can be tested. */
 export type ProbeRunner = (file: string, args: string[]) => Promise<string>;
@@ -31,9 +27,19 @@ export class SteadfastService {
     private readonly probe?: ProbeRunner,
   ) {}
 
+  get language(): Lang {
+    return this.store.get().language;
+  }
+
+  /** Translates into the user's language. */
+  t(key: Key, params?: Params): string {
+    return t(this.language, key, params);
+  }
+
   getState(): AppState {
     const s = this.store.get();
     return {
+      language: s.language,
       platform: this.platform,
       supported: isSupported(this.platform),
       dryRun: process.env.STEADFAST_DRY_RUN === '1',
@@ -51,7 +57,7 @@ export class SteadfastService {
       blockedSites: [...s.blockedSites],
       siteGroups: SITE_GROUPS.map((g) => ({ ...g, domains: [...g.domains] })),
       health: s.protection.enabled && this.health
-        ? { checkedAt: this.health.checkedAt, problems: this.health.problems.map((p) => ({ ...p })) }
+        ? { checkedAt: this.health.checkedAt, problems: this.health.problems.map((p) => ({ kind: p.kind, fixable: p.fixable, message: t(s.language, p.key, p.params) })) }
         : undefined,
     };
   }
@@ -69,14 +75,14 @@ export class SteadfastService {
       const output = await this.probe(file, args);
       this.health = { checkedAt: this.now().toISOString(), problems: evaluate(output, provider) };
     } catch (error) {
-      return this.fail(`The protection check could not run: ${(error as Error).message}`);
+      return this.fail('error.checkFailed', { error: (error as Error).message });
     }
     return this.ok();
   }
 
   /** Replaces the block list. Adding is always allowed; removing a site needs the lock's permission. */
   async setBlockedSites(input: string[], partnerCode?: string): Promise<Result> {
-    if (!Array.isArray(input)) return this.fail('The block list must be a list.');
+    if (!Array.isArray(input)) return this.fail('error.sitesList');
     const next: string[] = [];
     const invalid: string[] = [];
     for (const raw of input) {
@@ -84,14 +90,14 @@ export class SteadfastService {
       const d = normalizeDomain(raw);
       if (d) { if (!next.includes(d)) next.push(d); } else invalid.push(String(raw).trim().slice(0, 60));
     }
-    if (invalid.length) return this.fail(`These are not website addresses: ${invalid.slice(0, 5).join(', ')}`);
-    if (next.length > MAX_BLOCKED_SITES) return this.fail(`The block list can hold up to ${MAX_BLOCKED_SITES} sites.`);
+    if (invalid.length) return this.fail('error.notDomains', { list: invalid.slice(0, 5).join(', ') });
+    if (next.length > MAX_BLOCKED_SITES) return this.fail('error.tooManySites', { max: MAX_BLOCKED_SITES });
 
     const s = this.store.get();
     const removing = s.blockedSites.some((d) => !next.includes(d));
     if (removing && s.protection.enabled) {
       const auth = authorize(s.lock, this.now(), partnerCode);
-      if (!auth.ok) return this.fail(AUTH_MESSAGES[auth.code], auth.code, auth.availableAt);
+      if (!auth.ok) return this.authFail(auth);
     }
     if (s.protection.enabled) {
       const provider = getProvider(s.protection.providerId);
@@ -99,7 +105,7 @@ export class SteadfastService {
         try {
           await this.run(buildEnableScript(this.platform, provider, next));
         } catch (error) {
-          return this.fail(`The block list was not saved: ${(error as Error).message}`);
+          return this.fail('error.sitesFailed', { error: (error as Error).message });
         }
       }
       if (removing) s.lock = consumeAuthorization(s.lock);
@@ -111,13 +117,13 @@ export class SteadfastService {
 
   async enableProtection(providerId: string): Promise<Result> {
     const provider = getProvider(providerId);
-    if (!provider) return this.fail('Unknown filter.');
-    if (!isSupported(this.platform)) return this.fail('This computer is not supported yet.');
+    if (!provider) return this.fail('error.unknownFilter');
+    if (!isSupported(this.platform)) return this.fail('error.unsupported');
     const s = this.store.get();
     try {
       await this.run(buildEnableScript(this.platform, provider, s.blockedSites));
     } catch (error) {
-      return this.fail(`Protection was not turned on: ${(error as Error).message}`);
+      return this.fail('error.enableFailed', { error: (error as Error).message });
     }
     s.protection = { enabled: true, providerId: provider.id, enabledAt: s.protection.enabled ? s.protection.enabledAt : this.now().toISOString() };
     this.store.save(s);
@@ -141,14 +147,14 @@ export class SteadfastService {
   }
 
   async disableProtection(partnerCode?: string): Promise<Result> {
-    if (!isSupported(this.platform)) return this.fail('This computer is not supported yet.');
+    if (!isSupported(this.platform)) return this.fail('error.unsupported');
     const s = this.store.get();
     const auth = authorize(s.lock, this.now(), partnerCode);
-    if (!auth.ok) return this.fail(AUTH_MESSAGES[auth.code], auth.code, auth.availableAt);
+    if (!auth.ok) return this.authFail(auth);
     try {
       await this.run(buildDisableScript(this.platform));
     } catch (error) {
-      return this.fail(`Protection was not turned off: ${(error as Error).message}`);
+      return this.fail('error.disableFailed', { error: (error as Error).message });
     }
     s.protection = { enabled: false, providerId: s.protection.providerId };
     s.lock = consumeAuthorization(s.lock);
@@ -161,10 +167,10 @@ export class SteadfastService {
     const s = this.store.get();
     const next = { mode: change.mode, delayHours: Number(change.delayHours ?? s.lock.delayHours), newPartnerCode: change.newPartnerCode };
     const invalid = validateLockChange(next, s.lock);
-    if (invalid) return this.fail(invalid);
+    if (invalid) return this.fail(invalid.key, invalid.params);
     if (!isStrengthening(s.lock, next)) {
       const auth = authorize(s.lock, this.now(), partnerCode);
-      if (!auth.ok) return this.fail(AUTH_MESSAGES[auth.code], auth.code, auth.availableAt);
+      if (!auth.ok) return this.authFail(auth);
     }
     s.lock = applyLockChange(s.lock, next);
     this.store.save(s);
@@ -179,9 +185,21 @@ export class SteadfastService {
   }
 
   setReasons(reasons: string[]): Result {
-    if (!Array.isArray(reasons)) return this.fail('Reasons must be a list.');
+    if (!Array.isArray(reasons)) return this.fail('error.reasonsList');
     const s: Settings = this.store.get();
     s.reasons = reasons.map((r) => String(r).trim().slice(0, 300)).filter(Boolean).slice(0, 20);
+    this.store.save(s);
+    return this.ok();
+  }
+
+  /** Switches the language. Reasons the user never changed follow the new language. */
+  setLanguage(language: unknown): Result {
+    if (!isLang(language)) return this.fail('error.language');
+    const s = this.store.get();
+    const untouched = s.reasons.length === DEFAULT_REASONS[s.language].length
+      && s.reasons.every((r, i) => r === DEFAULT_REASONS[s.language][i]);
+    if (untouched) s.reasons = [...DEFAULT_REASONS[language]];
+    s.language = language;
     this.store.save(s);
     return this.ok();
   }
@@ -190,7 +208,11 @@ export class SteadfastService {
     return { ok: true, state: this.getState() };
   }
 
-  private fail(error: string, code?: string, availableAt?: string): Result {
-    return { ok: false, error, code, availableAt, state: this.getState() };
+  private fail(key: Key, params?: Params): Result {
+    return { ok: false, error: this.t(key, params), state: this.getState() };
+  }
+
+  private authFail(auth: AuthFailure): Result {
+    return { ok: false, error: this.t(`error.${auth.code}`), code: auth.code, availableAt: auth.availableAt, state: this.getState() };
   }
 }

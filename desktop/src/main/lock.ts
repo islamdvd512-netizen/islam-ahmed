@@ -1,4 +1,5 @@
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+import type { Key, Params } from '../shared/i18n';
 import type { LockMode } from '../shared/types';
 
 /**
@@ -91,16 +92,16 @@ export function isStrengthening(current: LockSettings, next: { mode: LockMode; d
   return true;
 }
 
-export function validateLockChange(next: { mode: LockMode; delayHours: number; newPartnerCode?: string }, current: LockSettings): string | undefined {
-  if (!['none', 'delay', 'partner'].includes(next.mode)) return 'Unknown lock type.';
+export function validateLockChange(next: { mode: LockMode; delayHours: number; newPartnerCode?: string }, current: LockSettings): { key: Key; params?: Params } | undefined {
+  if (!['none', 'delay', 'partner'].includes(next.mode)) return { key: 'error.lockType' };
   if (next.mode === 'delay' && (!Number.isFinite(next.delayHours) || next.delayHours < MIN_DELAY_HOURS || next.delayHours > MAX_DELAY_HOURS)) {
-    return `The waiting time must be between ${MIN_DELAY_HOURS} and ${MAX_DELAY_HOURS} hours.`;
+    return { key: 'error.delayRange', params: { min: MIN_DELAY_HOURS, max: MAX_DELAY_HOURS } };
   }
   if (next.mode === 'partner') {
     const code = next.newPartnerCode;
     if (code === undefined && current.mode === 'partner' && current.partner) return undefined; // Keep the existing code.
     if (!code || code.length < MIN_PARTNER_CODE_LENGTH) {
-      return `The partner code must be at least ${MIN_PARTNER_CODE_LENGTH} characters.`;
+      return { key: 'error.codeLength', params: { min: MIN_PARTNER_CODE_LENGTH } };
     }
   }
   return undefined;

@@ -113,3 +113,32 @@ describe('block list and watchdog', () => {
     expect((await probed.disableProtection()).state.health).toBeUndefined();
   });
 });
+
+describe('language', () => {
+  it('starts in the system language and translates errors and watchdog messages', async () => {
+    const arFile = join(mkdtempSync(join(tmpdir(), 'sf-ar-')), 'settings.json');
+    const ar = new SteadfastService(new SettingsStore(arFile, now, 'ar'), 'win32', async () => {}, () => now,
+      async () => 'DNS\tWi-Fi\t8.8.8.8\nHOSTS\tpresent\nPOLICY\tpresent');
+    expect(ar.getState().language).toBe('ar');
+    expect(ar.getState().reasons[0]).toMatch(/[\u0600-\u06FF]/);
+    expect((await ar.enableProtection('nope')).ok).toBe(false);
+    expect((await ar.enableProtection('nope') as { error: string }).error).toBe('فلتر غير معروف.');
+    const on = await ar.enableProtection('cleanbrowsing-family');
+    expect(on.state.health?.problems[0].message).toBe('الاتصال "Wi-Fi" يستخدم DNS مختلفًا (8.8.8.8).');
+
+    const en = ar.setLanguage('en').state;
+    expect(en.health?.problems[0].message).toBe('Wi-Fi uses a different DNS (8.8.8.8).');
+  });
+
+  it('switches default reasons, but keeps reasons the user wrote', () => {
+    expect(service.setLanguage('ar').state.reasons[0]).toMatch(/[\u0600-\u06FF]/);
+    service.setReasons(['My own reason']);
+    expect(service.setLanguage('en').state.reasons).toEqual(['My own reason']);
+  });
+
+  it('rejects unknown languages and keeps the choice across restarts', () => {
+    expect(service.setLanguage('xx').ok).toBe(false);
+    service.setLanguage('ar');
+    expect(make().getState().language).toBe('ar');
+  });
+});

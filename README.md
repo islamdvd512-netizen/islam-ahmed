@@ -5,6 +5,7 @@ Software that helps people quit pornography: real blocking on every device, a lo
 | Folder | What |
 |---|---|
 | [`desktop/`](desktop/) | Desktop app for Windows, macOS and Linux (Electron + TypeScript). Working MVP. |
-| [`docs/BUSINESS.md`](docs/BUSINESS.md) | Business plan and roadmap for the SaaS (accountability partners, mobile apps, subscriptions). |
+| [`docs/BUSINESS.md`](docs/BUSINESS.md) | Business plan for the SaaS (accountability partners, mobile apps, subscriptions). |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Every feature needed to be the most complete product in this space, and what is done. |
 
-"Steadfast" is a working name.
+"Steadfast" (Arabic: "ثبات") is a working name. The app is available in Arabic and English.

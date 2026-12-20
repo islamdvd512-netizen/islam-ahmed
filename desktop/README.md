@@ -16,6 +16,8 @@ Blocks adult content on Windows, macOS and Linux, and helps the person using it 
 | VPNs and proxies | Detected by the watchdog (adapters, system VPN connections, system proxy); the filter also blocks most VPN/proxy sites |
 | Turning it off in a weak moment | Lock: none, **waiting time** (ask, wait 1–72 h, then a 24 h window to confirm), or **accountability partner** code. Removing sites from the block list needs the same lock |
 
+**Arabic and English.** The app starts in Arabic when the computer is set to Arabic, with a full right-to-left layout and correct Arabic plurals. You can switch languages from the top bar. All text, including errors, watchdog warnings and notifications, lives in `src/shared/i18n.ts`. A test makes sure every language has every text with the same `{placeholders}`.
+
 Plus recovery tools: a streak counter (a slip keeps your best streak), an **urge helper** (guided breathing, 90-second timer, your own reasons, ideas), and step-by-step guides for the router, Android, iPhone/iPad and mobile data.
 
 Protection is set at the operating-system level, so it stays on when the app is closed. While it is on, the app starts with the computer (Windows, macOS) and keeps watching in the background.
@@ -45,6 +47,7 @@ src/
     health.ts          Watchdog probes (no admin rights) and their evaluation
     elevate.ts         Runs a generated script once with the OS admin prompt
     enforcement/       Script builders for Windows (PowerShell), macOS and Linux (sh)
+  shared/i18n.ts       All text, in English and Arabic (used by the UI and the main process)
   preload/preload.ts   The only bridge between UI and main process (contextIsolation + sandbox)
   renderer/            The UI (plain TypeScript, strict Content-Security-Policy)
 ```

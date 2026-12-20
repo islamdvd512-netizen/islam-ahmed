@@ -70,9 +70,9 @@ describe('lock changes', () => {
   });
 
   it('validates input', () => {
-    expect(validateLockChange({ mode: 'delay', delayHours: 0 }, none)).toMatch(/between/);
-    expect(validateLockChange({ mode: 'delay', delayHours: 100 }, none)).toMatch(/between/);
-    expect(validateLockChange({ mode: 'partner', delayHours: 24, newPartnerCode: '123' }, none)).toMatch(/at least/);
+    expect(validateLockChange({ mode: 'delay', delayHours: 0 }, none)).toEqual({ key: 'error.delayRange', params: { min: 1, max: 72 } });
+    expect(validateLockChange({ mode: 'delay', delayHours: 100 }, none)).toMatchObject({ key: 'error.delayRange' });
+    expect(validateLockChange({ mode: 'partner', delayHours: 24, newPartnerCode: '123' }, none)).toEqual({ key: 'error.codeLength', params: { min: 6 } });
     expect(validateLockChange({ mode: 'partner', delayHours: 24 }, partner)).toBeUndefined();
   });
 

@@ -1,11 +1,13 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { DEFAULT_REASONS, isLang, type Lang } from '../shared/i18n';
 import { DEFAULT_PROVIDER_ID } from './providers';
 import type { LockSettings } from './lock';
 import { newStreak, type StreakSettings } from './streak';
 
 export interface Settings {
   version: 1;
+  language: Lang;
   protection: { enabled: boolean; providerId: string; enabledAt?: string };
   lock: LockSettings;
   streak: StreakSettings;
@@ -13,19 +15,14 @@ export interface Settings {
   blockedSites: string[];
 }
 
-export const DEFAULT_REASONS = [
-  'I want to be fully present with the people I love.',
-  'I want my mind clear and my time back.',
-  'I am stronger than an urge. It always passes.',
-];
-
-export function defaultSettings(now: Date): Settings {
+export function defaultSettings(now: Date, language: Lang = 'en'): Settings {
   return {
     version: 1,
+    language,
     protection: { enabled: false, providerId: DEFAULT_PROVIDER_ID },
     lock: { mode: 'none', delayHours: 24 },
     streak: newStreak(now),
-    reasons: [...DEFAULT_REASONS],
+    reasons: [...DEFAULT_REASONS[language]],
     blockedSites: [],
   };
 }
@@ -34,7 +31,7 @@ export function defaultSettings(now: Date): Settings {
 export class SettingsStore {
   private settings: Settings;
 
-  constructor(private readonly file: string, now = new Date()) {
+  constructor(private readonly file: string, now = new Date(), private readonly defaultLanguage: Lang = 'en') {
     this.settings = this.load(now);
   }
 
@@ -51,20 +48,21 @@ export class SettingsStore {
   }
 
   private load(now: Date): Settings {
-    if (!existsSync(this.file)) return defaultSettings(now);
+    if (!existsSync(this.file)) return defaultSettings(now, this.defaultLanguage);
     try {
       const parsed = JSON.parse(readFileSync(this.file, 'utf8')) as Partial<Settings>;
-      const base = defaultSettings(now);
+      const base = defaultSettings(now, isLang(parsed.language) ? parsed.language : this.defaultLanguage);
       return {
         ...base,
         ...parsed,
         protection: { ...base.protection, ...parsed.protection },
         lock: { ...base.lock, ...parsed.lock },
         streak: { ...base.streak, ...parsed.streak },
+        language: base.language,
         version: 1,
       };
     } catch {
-      return defaultSettings(now);
+      return defaultSettings(now, this.defaultLanguage);
     }
   }
 }

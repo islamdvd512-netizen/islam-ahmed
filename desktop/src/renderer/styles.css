@@ -19,10 +19,13 @@
 
 body {
   margin: 0;
-  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Tahoma, "Noto Sans Arabic", "Geeza Pro", Roboto, sans-serif;
   background: var(--bg);
   color: var(--text);
 }
+
+/* Arabic script needs a little more line height. */
+html[dir="rtl"] body { line-height: 1.7; }
 
 .topbar {
   display: flex; align-items: center; justify-content: space-between;
@@ -77,7 +80,7 @@ button.ghost { background: transparent; }
 button.danger { background: transparent; color: var(--danger); border-color: rgba(226,122,111,.45); }
 
 .checks { list-style: none; padding: 0; margin: 0 0 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
-.checks li::before { content: "✓"; color: var(--accent); font-weight: 700; margin-right: 8px; }
+.checks li::before { content: "✓"; color: var(--accent); font-weight: 700; margin-inline-end: 8px; }
 
 .streak-number { font-size: 64px; font-weight: 800; line-height: 1; margin: 18px 0 4px; color: var(--accent); }
 .streak-number small { display: block; font-size: 14px; font-weight: 600; color: var(--muted); margin-top: 6px; }
@@ -119,7 +122,7 @@ dialog h3 { margin: 0 0 8px; }
 .health { margin-bottom: 14px; }
 .health-ok { color: var(--accent); font-weight: 600; }
 .health-bad { padding: 12px 14px; border-radius: 12px; background: rgba(226,122,111,.1); border: 1px solid rgba(226,122,111,.4); }
-.health-bad ul { margin: 6px 0 8px; padding-left: 20px; }
+.health-bad ul { margin: 6px 0 8px; padding-inline-start: 20px; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
 .chip { margin: 0; padding: 6px 12px; border-radius: 999px; font-size: 13px; }
@@ -127,13 +130,16 @@ dialog h3 { margin: 0 0 8px; }
 .add-site input { flex: 1; min-width: 200px; }
 .add-site button { margin-top: 0; }
 .site-list { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.site-list li { display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 12px; border-radius: 999px; background: var(--card-2); border: 1px solid var(--line); font-size: 13px; }
+.site-list li { display: flex; align-items: center; gap: 6px; padding: 4px; padding-inline: 12px 6px; border-radius: 999px; background: var(--card-2); border: 1px solid var(--line); font-size: 13px; }
 .site-list button { margin: 0; padding: 0 8px; border: 0; background: transparent; color: var(--muted); font-size: 16px; line-height: 1.4; }
 
 .device-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 @media (max-width: 1000px) { .device-grid { grid-template-columns: 1fr 1fr; } }
 .device { background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
 .device h3 { margin: 0 0 6px; font-size: 14px; }
-.device ol { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+.device ol { margin: 0; padding-inline-start: 18px; color: var(--muted); font-size: 13px; }
 .device li { margin: 4px 0; }
-code { font-size: 12px; background: rgba(255,255,255,.06); padding: 1px 5px; border-radius: 5px; color: var(--text); overflow-wrap: anywhere; }
+code { font-size: 12px; background: rgba(255,255,255,.06); padding: 1px 5px; border-radius: 5px; color: var(--text); overflow-wrap: anywhere; direction: ltr; unicode-bidi: isolate; }
+
+.topbar-end { display: flex; align-items: center; gap: 12px; }
+.language { width: auto; padding: 5px 10px; font-size: 13px; }
