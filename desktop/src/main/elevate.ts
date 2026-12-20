@@ -31,3 +31,6 @@ export async function runElevated(script: Script): Promise<void> {
     await rm(dir, { recursive: true, force: true });
   }
 }
+
+/** The runner the app uses for administrator actions. */
+export const elevatedRunner = runElevated;

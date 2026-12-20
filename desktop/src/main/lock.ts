@@ -13,7 +13,14 @@ export interface LockSettings {
   delayHours: number;
   pendingUntil?: string;
   partner?: { salt: string; hash: string };
+  /** Wrong partner codes in a row, and until when entering codes is paused. */
+  failedAttempts?: number;
+  lockedUntil?: string;
 }
+
+/** After this many wrong partner codes, entering codes pauses for LOCKOUT_MINUTES. */
+export const MAX_FAILED_ATTEMPTS = 5;
+export const LOCKOUT_MINUTES = 15;
 
 export const MIN_PARTNER_CODE_LENGTH = 6;
 export const MIN_DELAY_HOURS = 1;

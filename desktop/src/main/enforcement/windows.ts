@@ -4,7 +4,7 @@ import { CHROMIUM_BROWSERS, FIREFOX_POLICIES, type PolicyValue } from './policie
 
 const FIREFOX_KEY = 'HKLM:\\SOFTWARE\\Policies\\Mozilla\\Firefox';
 
-function psString(value: string): string {
+export function psString(value: string): string {
   return `'${value.replace(/'/g, "''")}'`;
 }
 

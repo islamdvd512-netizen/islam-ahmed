@@ -13,6 +13,9 @@ const api: SteadfastApi = {
   setBlockedSites: (sites, code) => ipcRenderer.invoke('sites:set', sites, code),
   checkHealth: () => ipcRenderer.invoke('health:check'),
   setLanguage: (language) => ipcRenderer.invoke('language:set', language),
+  installBackground: () => ipcRenderer.invoke('background:install'),
+  removeBackground: (code) => ipcRenderer.invoke('background:remove', code),
+  exitApp: (code) => ipcRenderer.invoke('app:exit', code),
   onStateChanged: (listener) => { ipcRenderer.on('state:changed', () => listener()); },
 };
 

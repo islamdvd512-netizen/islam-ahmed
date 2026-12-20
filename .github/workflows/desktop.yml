@@ -31,8 +31,8 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          node -e "const {buildEnableScript,buildDisableScript}=require('./dist/main/enforcement/index.js');const {PROVIDERS}=require('./dist/main/providers.js');const {probeFor}=require('./dist/main/health.js');const fs=require('fs');fs.writeFileSync('enable.ps1',buildEnableScript('win32',PROVIDERS[0],['example.com']).body);fs.writeFileSync('disable.ps1',buildDisableScript('win32').body);fs.writeFileSync('probe.ps1',probeFor('win32').args[3]);"
-          foreach ($f in 'enable.ps1','disable.ps1','probe.ps1') {
+          node -e "const {buildEnableScript,buildDisableScript}=require('./dist/main/enforcement/index.js');const {PROVIDERS}=require('./dist/main/providers.js');const {probeFor}=require('./dist/main/health.js');const {buildInstallScript,buildRemoveScript}=require('./dist/main/daemon/install.js');const fs=require('fs');fs.writeFileSync('enable.ps1',buildEnableScript('win32',PROVIDERS[0],['example.com']).body);fs.writeFileSync('disable.ps1',buildDisableScript('win32').body);fs.writeFileSync('probe.ps1',probeFor('win32').args[3]);fs.writeFileSync('install.ps1',buildInstallScript('win32',{exe:'C:\\\\x\\\\Steadfast.exe',script:'C:\\\\x\\\\daemon.js',migrateFrom:'C:\\\\x\\\\s.json'}).body);fs.writeFileSync('remove.ps1',buildRemoveScript('win32').body);"
+          foreach ($f in 'enable.ps1','disable.ps1','probe.ps1','install.ps1','remove.ps1') {
             $errors = $null
             [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f), [ref]$null, [ref]$errors)
             if ($errors) { $errors | ForEach-Object { Write-Error $_.ToString() }; exit 1 }
@@ -41,3 +41,10 @@ jobs:
       - name: Run the watchdog probe (read-only)
         if: runner.os != 'Linux'
         run: node -e "const {probeFor}=require('./dist/main/health.js');const {execFileSync}=require('child_process');const p=probeFor(process.platform);console.log(execFileSync(p.file,p.args,{encoding:'utf8'}))"
+      - name: Background service end to end (real install, protection on, lock, removal)
+        run: node scripts/ci-e2e.cjs
+      - name: Build the Windows installer (checks the uninstall hook compiles)
+        if: runner.os == 'Windows'
+        run: npx electron-builder --win nsis --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'

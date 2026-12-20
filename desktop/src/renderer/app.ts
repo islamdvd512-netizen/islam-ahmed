@@ -165,6 +165,7 @@ function render(): void {
 
   renderDisableArea();
   renderHealth();
+  renderBackground();
   renderSites();
 
   $('streak-days').textContent = String(state.streak.days);
@@ -208,6 +209,38 @@ function renderHealth(): void {
   }
   row.append(button(t('health.recheck'), 'ghost', () => void act(() => api.checkHealth())));
   box.append(row);
+}
+
+function renderBackground(): void {
+  const { background } = state;
+  const box = $('background');
+  box.hidden = !state.supported || (background.mode === 'local' && !background.installable);
+  box.classList.toggle('on', background.mode === 'service');
+  const actions = $('background-actions');
+  actions.replaceChildren();
+  if (background.mode === 'service') {
+    const parts = [t('background.onText'), background.repairs === 0 ? t('background.noRepairs') : t('background.repairs', { count: background.repairs })];
+    if (background.lastRepairAt) parts.push(t('background.lastRepair', { date: formatDate(background.lastRepairAt) }));
+    $('background-text').textContent = parts.join(' ');
+    actions.append(button(t('background.remove'), 'danger', () => void removeBackground()));
+  } else {
+    $('background-text').textContent = t('background.offText');
+    actions.append(button(t('background.install'), 'primary', () => void act(() => api.installBackground(), 'background.installed')));
+  }
+}
+
+/** Removing the background service needs the same permission as turning protection off. */
+async function removeBackground(): Promise<void> {
+  const needsCode = state.protection.enabled && state.lock.mode === 'partner' && state.lock.hasPartnerCode;
+  const answer = await ask({
+    title: t('background.removeTitle'),
+    text: needsCode ? `${t('background.removeText')} ${t('disable.partnerText')}` : t('background.removeText'),
+    ok: t('background.removeOk'),
+    input: needsCode ? { label: t('partner.codeLabel'), type: 'password' } : undefined,
+  });
+  if (answer === null) return;
+  const result = await act(() => api.removeBackground(needsCode ? answer : undefined), 'background.removed');
+  if (!result.ok && result.code === 'delay-required') await act(() => api.requestDisable(), 'disable.askStarted');
 }
 
 function renderSites(): void {
@@ -420,8 +453,35 @@ window.setInterval(() => { if (state) renderDisableArea(); }, 30_000);
 api.onStateChanged(() => void refresh());
 window.addEventListener('focus', () => { void api.checkHealth().then((r) => { state = r.state; render(); }); });
 
+// ---------- uninstall check (the uninstaller starts the app with #uninstall) ----------
+
+/** Lets the uninstaller continue (exit 0) only with the lock's permission; anything else cancels it. */
+async function uninstallCheck(): Promise<void> {
+  document.body.classList.add('uninstall');
+  const needsCode = state.protection.enabled && state.lock.mode === 'partner' && state.lock.hasPartnerCode;
+  const answer = await ask({
+    title: t('uninstall.title'),
+    text: needsCode ? `${t('uninstall.text')} ${t('disable.partnerText')}` : t('uninstall.text'),
+    ok: t('uninstall.ok'),
+    input: needsCode ? { label: t('partner.codeLabel'), type: 'password' } : undefined,
+  });
+  if (answer === null) return api.exitApp(1);
+  const code = needsCode ? answer : undefined;
+  if (state.protection.enabled) {
+    const off = await api.disableProtection(code);
+    if (!off.ok) {
+      if (off.code === 'delay-required') await api.requestDisable();
+      await ask({ title: t('uninstall.title'), text: `${off.error} ${t('uninstall.blocked')}`, ok: t('common.ok') });
+      return api.exitApp(1);
+    }
+  }
+  const removed = await api.removeBackground(code);
+  return api.exitApp(removed.ok ? 0 : 1);
+}
+
 void api.getState().then((s) => {
   state = s;
   applyLanguage();
   render();
+  if (location.hash === '#uninstall') void uninstallCheck();
 });

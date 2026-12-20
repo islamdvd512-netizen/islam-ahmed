@@ -17,8 +17,10 @@ One honest rule shapes everything below. **No blocker can be 100% impossible to 
 | Other secure-DNS servers blocked (hosts file) | ✅ |
 | User's own block list, with one-click social media groups | ✅ |
 | Watchdog: changed DNS, VPN, proxy, removed blocks, with a notification and one-click fix | ✅ |
-| **Privileged background service**: re-applies protection by itself with no prompt, owns the settings (the user can't edit them), survives the app being closed | 🔜 |
-| **Uninstall protection**: uninstalling needs the lock; if it happens anyway, the partner is alerted | 🔜 |
+| **Privileged background service**: re-applies protection by itself with no prompt, owns the settings (the user can't edit them), survives the app being closed | ✅ |
+| **Uninstall protection**: uninstalling needs the lock (Windows installer) | ✅ |
+| Partner alerted when the app or service is removed anyway | 📋 (needs partner alerts) |
+| Partner codes paused after 5 wrong guesses | ✅ |
 | Browser extension: blurs explicit images and blocks explicit pages *inside* allowed sites (Reddit, X), using an on-device AI model | 📋 |
 | Keyword blocking in searches and URLs | 📋 |
 | Block VPN and proxy apps from being installed or run (known executables) | 📋 |
@@ -100,7 +102,7 @@ One honest rule shapes everything below. **No blocker can be 100% impossible to 
 
 ## Recommended build order
 
-1. **Privileged background service + uninstall protection.** This makes the lock truly hold: the biggest gap left on the computer.
+1. ~~Privileged background service + uninstall protection~~ ✅ done.
 2. **Partner alerts SaaS.** Accounts, partner app, alerts, remote approval: what turns a blocker into accountability, and the paid tier.
 3. **Real-machine testing, signing, auto-update → first public release.**
 4. **Browser extension with on-device image filtering.** Closes the gap inside allowed sites.

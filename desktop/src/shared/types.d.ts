@@ -43,6 +43,14 @@ export interface AppState {
   /** One-click groups for the block list. */
   siteGroups: { id: string; name: string; domains: string[] }[];
   /** Result of the last watchdog check, when protection is on. */
+  /** The background service: 'service' when it runs and owns the settings, else 'local'. */
+  background: {
+    mode: 'local' | 'service';
+    repairs: number;
+    lastRepairAt?: string;
+    /** This copy of the app can install the background service. */
+    installable: boolean;
+  };
   health?: {
     checkedAt: string;
     problems: { kind: string; message: string; fixable: boolean }[];
@@ -71,6 +79,11 @@ export interface SteadfastApi {
   setReasons(reasons: string[]): Promise<Result>;
   setBlockedSites(sites: string[], partnerCode?: string): Promise<Result>;
   setLanguage(language: string): Promise<Result>;
+  installBackground(): Promise<Result>;
+  removeBackground(partnerCode?: string): Promise<Result>;
+  /** Only in uninstall mode: ends the app with this exit code (0 lets the uninstaller continue). */
+  exitApp(code: number): Promise<void>;
+
   checkHealth(): Promise<Result>;
   /** Called when the main process has new state (for example after a background check). */
   onStateChanged(listener: () => void): void;

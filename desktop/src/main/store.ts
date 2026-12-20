@@ -13,6 +13,8 @@ export interface Settings {
   streak: StreakSettings;
   reasons: string[];
   blockedSites: string[];
+  /** How often the background service repaired protection by itself. */
+  repairs: { count: number; lastAt?: string };
 }
 
 export function defaultSettings(now: Date, language: Lang = 'en'): Settings {
@@ -24,6 +26,7 @@ export function defaultSettings(now: Date, language: Lang = 'en'): Settings {
     streak: newStreak(now),
     reasons: [...DEFAULT_REASONS[language]],
     blockedSites: [],
+    repairs: { count: 0 },
   };
 }
 
@@ -58,6 +61,7 @@ export class SettingsStore {
         protection: { ...base.protection, ...parsed.protection },
         lock: { ...base.lock, ...parsed.lock },
         streak: { ...base.streak, ...parsed.streak },
+        repairs: { ...base.repairs, ...parsed.repairs },
         language: base.language,
         version: 1,
       };

@@ -11,7 +11,8 @@
     "start:dry": "npm run build && cross-env STEADFAST_DRY_RUN=1 electron .",
     "typecheck": "tsc -p tsconfig.main.json --noEmit && tsc -p tsconfig.renderer.json --noEmit",
     "test": "vitest run",
-    "dist": "npm run build && electron-builder"
+    "dist": "npm run build && electron-builder",
+    "daemon:dev": "npm run build && cross-env ELECTRON_RUN_AS_NODE=1 STEADFAST_DRY_RUN=1 STEADFAST_DATA_DIR=.dev-daemon STEADFAST_ENDPOINT=.dev-daemon/steadfast.sock electron dist/main/daemon/daemon.js"
   },
   "build": {
     "appId": "app.steadfast.desktop",
@@ -28,8 +29,22 @@
       "category": "public.app-category.healthcare-fitness"
     },
     "linux": {
-      "target": "AppImage",
-      "category": "Utility"
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Utility",
+      "maintainer": "Steadfast"
+    },
+    "asarUnpack": [
+      "dist/main/**",
+      "dist/shared/**"
+    ],
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": false,
+      "include": "build/installer.nsh"
     }
   },
   "devDependencies": {

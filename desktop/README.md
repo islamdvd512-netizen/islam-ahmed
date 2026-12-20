@@ -20,6 +20,32 @@ Blocks adult content on Windows, macOS and Linux, and helps the person using it 
 
 Plus recovery tools: a streak counter (a slip keeps your best streak), an **urge helper** (guided breathing, 90-second timer, your own reasons, ideas), and step-by-step guides for the router, Android, iPhone/iPad and mobile data.
 
+## Background protection
+
+One administrator prompt installs a small **background service** that runs with system rights:
+
+| | Windows | macOS | Linux |
+|---|---|---|---|
+| Runs as | Scheduled task as SYSTEM: at startup, every 5 minutes if not running, restart on failure | LaunchDaemon (root), `KeepAlive` | systemd service (root), `Restart=always` |
+| Settings | `%ProgramData%\Steadfast` (SYSTEM and Administrators only) | `/Library/Application Support/Steadfast` (root, 0700) | `/var/lib/steadfast` (root, 0700) |
+| App connects over | `127.0.0.1:47621` | `/var/run/steadfast.sock` | `/run/steadfast.sock` |
+
+What it adds:
+- **Self-repair.** Every 2 minutes it checks protection and silently re-applies anything that was changed (DNS, hosts block, browser policies), with no prompt. Each repair is counted, shown in the app, and logged to `events.jsonl` for future partner alerts.
+- **The lock moves into the service.** The app asks the service; the service checks the lock. Editing a settings file no longer helps, because a standard user can't read or write the service's files.
+- **Code guessing is paused.** After 5 wrong partner codes, codes are refused for 15 minutes.
+- **Uninstall protection (Windows).** The uninstaller asks the app first (`build/installer.nsh`). The app allows it only with the lock's permission, then turns protection off and removes the service. Updates skip this check.
+- **Removing the service** needs the same permission as turning protection off. The app then takes the settings back.
+
+The service is the app's own executable run as plain Node (`ELECTRON_RUN_AS_NODE=1`) on `dist/main/daemon/daemon.js`, which is unpacked from `app.asar` for this. To try it during development without changing the system:
+
+```bash
+npm run daemon:dev   # dry run, settings in ./.dev-daemon
+STEADFAST_DRY_RUN=1 STEADFAST_ENDPOINT=.dev-daemon/steadfast.sock npx electron .   # in another terminal
+```
+
+CI installs the real service on Windows, macOS and Linux runners, turns protection on through it, checks the lock, and removes it again (`scripts/ci-e2e.cjs`).
+
 Protection is set at the operating-system level, so it stays on when the app is closed. While it is on, the app starts with the computer (Windows, macOS) and keeps watching in the background.
 
 ## Run it
@@ -46,6 +72,7 @@ src/
     sites.ts           Block-list validation and one-click groups
     health.ts          Watchdog probes (no admin rights) and their evaluation
     elevate.ts         Runs a generated script once with the OS admin prompt
+    daemon/            The background service: entry point, socket protocol, install/remove scripts, paths
     enforcement/       Script builders for Windows (PowerShell), macOS and Linux (sh)
   shared/i18n.ts       All text, in English and Arabic (used by the UI and the main process)
   preload/preload.ts   The only bridge between UI and main process (contextIsolation + sandbox)
@@ -59,7 +86,9 @@ Safety rules in the code:
 
 ## Known limits (next steps)
 
-- **The lock lives in the user's own settings file.** Someone determined could edit it, or uninstall the app. The fix is a privileged background service that owns the settings, plus partner alerts when a device stops reporting. Both are planned for the SaaS version (see `../docs/BUSINESS.md`).
+- **An administrator can still remove anything.** Someone with the admin password can delete the scheduled task, LaunchDaemon or service by hand. Nothing on a computer can stop its own administrator. What closes this gap is **partner alerts**: the service reports to the partner, so silence after removal becomes visible (next on the roadmap). Until then: keep your daily account a standard user and give the admin password to your partner.
+- On macOS and Linux there is no uninstaller to hook: deleting the app leaves the DNS protection in place, but stops the self-repair.
+- Without the background service, the lock lives in the user's own settings file.
 - DNS-over-HTTPS to an unknown server by IP address can't be blocked by hostname.
-- Linux support is experimental: it uses systemd-resolved, and other per-link DNS can still answer.
+- Linux support is experimental: it uses systemd-resolved, and other per-link DNS can still answer. The background service needs the .deb (or a source install), not the AppImage.
 - The Windows and macOS scripts are syntax-checked and their hosts-file logic is tested, but they still need a test pass on real Windows and macOS machines before release.

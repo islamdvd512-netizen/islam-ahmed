@@ -4,7 +4,7 @@ import { CHROMIUM_BROWSERS, FIREFOX_POLICIES, type PolicyValue } from './policie
 
 const FIREFOX_DOMAIN = 'org.mozilla.firefox';
 
-function sh(value: string): string {
+export function sh(value: string): string {
   return `'${value.replace(/'/g, `'\\''`)}'`;
 }
 
