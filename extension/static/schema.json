@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "properties": {
+    "locked": {
+      "title": "Lock protection on",
+      "description": "Keeps every protection on and refuses changes that would loosen it.",
+      "type": "boolean"
+    },
+    "strictness": {
+      "title": "Minimum strictness",
+      "description": "relaxed, balanced or strict. Users can choose a stricter level, never a looser one.",
+      "type": "string",
+      "enum": ["relaxed", "balanced", "strict"]
+    },
+    "customSites": {
+      "title": "Extra blocked sites",
+      "description": "Domain names to block, subdomains included.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "delayMinutes": {
+      "title": "Minimum wait before loosening",
+      "description": "Minutes a loosening change waits before it applies.",
+      "type": "integer"
+    }
+  }
+}

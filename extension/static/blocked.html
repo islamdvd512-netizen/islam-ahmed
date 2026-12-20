@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Steadfast</title>
+    <link rel="stylesheet" href="pages.css" />
+  </head>
+  <body class="blocked">
+    <main>
+      <img src="icons/icon-128.png" alt="" width="72" height="72" />
+      <h1 data-t="blocked.title"></h1>
+      <p id="reason" class="lead"></p>
+      <div class="breathe" aria-live="polite">
+        <div id="circle" class="circle"><span id="breath"></span></div>
+      </div>
+      <p class="tips" data-t="blocked.tips"></p>
+      <div class="actions">
+        <button id="back" class="primary" data-t="blocked.back"></button>
+        <button id="breathe" data-t="blocked.breathe"></button>
+      </div>
+    </main>
+    <script src="blocked.js"></script>
+  </body>
+</html>

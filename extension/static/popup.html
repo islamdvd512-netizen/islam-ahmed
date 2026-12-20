@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Steadfast</title>
+    <link rel="stylesheet" href="pages.css" />
+  </head>
+  <body class="popup">
+    <main>
+      <header class="top">
+        <img src="icons/icon-48.png" alt="" width="32" height="32" />
+        <div>
+          <h1 data-t="appName">Steadfast</h1>
+          <p id="status" class="status"></p>
+        </div>
+      </header>
+
+      <section id="perm" class="card warn" hidden>
+        <h2 data-t="perm.title"></h2>
+        <p data-t="perm.body"></p>
+        <button id="perm-button" class="primary" data-t="perm.button"></button>
+      </section>
+
+      <p id="managed" class="note" data-t="status.managed" hidden></p>
+
+      <section id="pending" class="card warn" hidden>
+        <h2 data-t="pending.title"></h2>
+        <ul id="pending-list"></ul>
+        <p id="pending-body"></p>
+        <button id="pending-cancel" class="primary"></button>
+      </section>
+
+      <section class="card">
+        <label class="switch"><input type="checkbox" id="images" /><span data-t="opt.images"></span></label>
+        <p class="hint" data-t="opt.imagesHint"></p>
+        <label class="switch"><input type="checkbox" id="safeSearch" /><span data-t="opt.safeSearch"></span></label>
+        <label class="switch"><input type="checkbox" id="blockSites" /><span data-t="opt.blockSites"></span></label>
+        <label class="switch"><input type="checkbox" id="blockSearches" /><span data-t="opt.blockSearches"></span></label>
+      </section>
+
+      <section class="card">
+        <label class="field"><span data-t="opt.strictness"></span><select id="strictness"></select></label>
+        <label class="field"><span data-t="opt.delay"></span><select id="delayMinutes"></select></label>
+        <label class="field"><span data-t="opt.language"></span><select id="language"></select></label>
+      </section>
+
+      <section class="card">
+        <h2 data-t="sites.title"></h2>
+        <form id="site-form" class="row">
+          <input id="site-input" type="text" autocomplete="off" spellcheck="false" dir="ltr" />
+          <button type="submit" data-t="sites.add"></button>
+        </form>
+        <p id="site-error" class="error" hidden></p>
+        <ul id="sites" class="sites"></ul>
+      </section>
+
+      <section class="card stats">
+        <h2 data-t="stats.title"></h2>
+        <ul id="stats"></ul>
+      </section>
+
+      <p id="toast" class="toast" role="status" aria-live="polite"></p>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

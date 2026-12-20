@@ -21,8 +21,8 @@ One honest rule shapes everything below. **No blocker can be 100% impossible to 
 | **Uninstall protection**: uninstalling needs the lock (Windows installer) | ✅ |
 | Partner alerted when the app or service is removed anyway | ✅ (removal event, plus an alert when the computer goes quiet) |
 | Partner codes paused after 5 wrong guesses | ✅ |
-| Browser extension: blurs explicit images and blocks explicit pages *inside* allowed sites (Reddit, X), using an on-device AI model | 📋 |
-| Keyword blocking in searches and URLs | 📋 |
+| Browser extension: blurs explicit images and videos *inside* allowed sites (Reddit, X), using an on-device AI model | ✅ (`extension/`) |
+| Keyword blocking in searches and site names (English, Arabic, Franco-Arabic; help searches allowed) | ✅ (in the extension) |
 | Block VPN and proxy apps from being installed or run (known executables) | 📋 |
 | App blocking (for example Telegram Desktop) and schedules (for example no internet after midnight) | 📋 |
 | Our own filtering DNS resolver with custom categories, as a backup to the outside providers | 📋 |
@@ -35,7 +35,8 @@ One honest rule shapes everything below. **No blocker can be 100% impossible to 
 | Linux | ✅ experimental |
 | Android: local VPN filter for Wi-Fi **and** mobile data, uninstall protection | 📋 |
 | iPhone / iPad: Screen Time API + system DNS settings | 📋 |
-| Browser extension (Chrome, Edge, Firefox): also covers ChromeOS and school computers | 📋 |
+| Browser extension (Chrome, Edge, Brave, Opera, Firefox, Firefox for Android): also covers ChromeOS and school computers | ✅ (store listing to do) |
+| Desktop app force-installs and locks the extension through browser policy | 📋 (needs the store ID) |
 | Router: guided setup for common routers, later a router app or partnership | 📋 |
 
 ## 3. Accountability
@@ -108,6 +109,6 @@ One honest rule shapes everything below. **No blocker can be 100% impossible to 
 1. ~~Privileged background service + uninstall protection~~ ✅ done.
 2. ~~Partner alerts: partner app, alerts, remote approval~~ ✅ done (server in `server/`). Billing for the paid tier is still to do.
 3. ~~Release workflow and auto-update~~ ✅ done. Signing needs the owner's certificates.
-4. **Browser extension with on-device image filtering.** Closes the gap inside allowed sites.
+4. ~~Browser extension with on-device image filtering~~ ✅ done. Store listings still to do.
 5. **Android**, then **iPhone/iPad**.
 6. **Recovery program** (insights, course, faith mode), then more languages.
