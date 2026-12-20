@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { app, BrowserWindow, ipcMain, Notification, shell } from 'electron';
 import { detectLang, t, type Key, type Params } from '../shared/i18n';
 import type { AppState, LockChange, Platform, Result } from '../shared/types';
+import { CloudSyncer } from './cloud-sync';
 import { backendFor } from './daemon/handlers';
 import { buildInstallScript } from './daemon/install';
 import { daemonPaths } from './daemon/paths';
@@ -42,6 +43,16 @@ let userHealth: AppState['health'];
 
 const platform = process.platform;
 
+/** Partner server offered when connecting: set at build time or with STEADFAST_SERVER. */
+const DEFAULT_SERVER = process.env.STEADFAST_SERVER ?? '';
+
+function broadcast(): void {
+  for (const win of BrowserWindow.getAllWindows()) win.webContents.send('state:changed');
+}
+
+/** In-app partner sync. When the background service runs, it syncs instead. */
+const syncer = new CloudSyncer(() => (inServiceMode() ? undefined : local), broadcast);
+
 function inServiceMode(): boolean {
   return backend !== localBackend;
 }
@@ -61,6 +72,7 @@ function daemonScriptPath(): string {
 /** Adds what only the app knows: whether it can install the service, and the user-session health. */
 function decorate(state: AppState): AppState {
   state.background.installable = installable();
+  state.defaultServer = DEFAULT_SERVER;
   if (inServiceMode() && state.protection.enabled && userHealth) state.health = userHealth;
   return state;
 }
@@ -150,7 +162,7 @@ async function watchdog(): Promise<void> {
     note.show();
   }
   lastAlert = key;
-  for (const win of BrowserWindow.getAllWindows()) win.webContents.send('state:changed');
+  broadcast();
 }
 
 /** Installs the background service with one administrator prompt, moving the current settings into it. */
@@ -213,6 +225,16 @@ function registerIpc(): void {
     return reply(result);
   });
   ipcMain.handle('language:set', (_e, language: string) => reply(backend.setLanguage(String(language))));
+  const code = (value: unknown) => (typeof value === 'string' ? value : undefined);
+  ipcMain.handle('cloud:connect', (_e, server: unknown, name: unknown) => reply(backend.cloudConnect(String(server ?? ''), String(name ?? ''))));
+  ipcMain.handle('cloud:invite', () => reply(backend.cloudInvite()));
+  ipcMain.handle('cloud:sync', () => reply(backend.cloudSync()));
+  ipcMain.handle('cloud:trust', (_e, id: unknown, c: unknown) => reply(backend.cloudTrust(String(id), code(c))));
+  ipcMain.handle('cloud:remove-partner', (_e, id: unknown, c: unknown) => reply(backend.cloudRemovePartner(String(id), code(c))));
+  ipcMain.handle('cloud:disconnect', (_e, c: unknown) => reply(backend.cloudDisconnect(code(c))));
+  ipcMain.handle('cloud:request', (_e, action: unknown, reason: unknown) => reply(backend.cloudRequestApproval(String(action), String(reason ?? ''))));
+  ipcMain.handle('cloud:cancel-request', () => reply(backend.cloudCancelRequest()));
+  ipcMain.handle('cloud:share-streak', (_e, share: unknown) => reply(backend.cloudShareStreak(share === true)));
   ipcMain.handle('background:install', () => installBackground());
   ipcMain.handle('background:remove', (_e, code?: string) => removeBackground(typeof code === 'string' ? code : undefined));
   ipcMain.handle('app:exit', (_e, code: number) => {
@@ -231,7 +253,11 @@ function syncLoginItem(enabled: boolean): void {
 async function start(): Promise<void> {
   const systemLocale = app.getPreferredSystemLanguages()[0] ?? app.getLocale();
   localStore = new SettingsStore(join(app.getPath('userData'), 'settings.json'), new Date(), detectLang(systemLocale));
-  local = new SteadfastService(localStore, platform, elevatedRunner, () => new Date(), runProbe);
+  local = new SteadfastService(localStore, platform, elevatedRunner, () => new Date(), runProbe, {
+    onCloudEvent: () => syncer.kick(),
+    version: app.getVersion(),
+    defaultServer: DEFAULT_SERVER,
+  });
   localBackend = backendFor(local);
   backend = localBackend;
   if (isSupported(platform)) daemon = new DaemonClient(daemonPaths(platform, process.env).endpoint);
@@ -245,6 +271,7 @@ async function start(): Promise<void> {
   if (!process.argv.includes('--background')) createWindow();
   if (uninstallMode) return;
   app.on('activate', showWindow);
+  syncer.start();
   await watchdog();
   setInterval(() => void watchdog(), WATCHDOG_MS);
 }

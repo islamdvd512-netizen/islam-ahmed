@@ -16,6 +16,15 @@ const api: SteadfastApi = {
   installBackground: () => ipcRenderer.invoke('background:install'),
   removeBackground: (code) => ipcRenderer.invoke('background:remove', code),
   exitApp: (code) => ipcRenderer.invoke('app:exit', code),
+  cloudConnect: (server, name) => ipcRenderer.invoke('cloud:connect', server, name),
+  cloudInvite: () => ipcRenderer.invoke('cloud:invite'),
+  cloudSync: () => ipcRenderer.invoke('cloud:sync'),
+  cloudTrust: (id, code) => ipcRenderer.invoke('cloud:trust', id, code),
+  cloudRemovePartner: (id, code) => ipcRenderer.invoke('cloud:remove-partner', id, code),
+  cloudDisconnect: (code) => ipcRenderer.invoke('cloud:disconnect', code),
+  cloudRequestApproval: (action, reason) => ipcRenderer.invoke('cloud:request', action, reason),
+  cloudCancelRequest: () => ipcRenderer.invoke('cloud:cancel-request'),
+  cloudShareStreak: (share) => ipcRenderer.invoke('cloud:share-streak', share),
   onStateChanged: (listener) => { ipcRenderer.on('state:changed', () => listener()); },
 };
 

@@ -19,7 +19,7 @@ One honest rule shapes everything below. **No blocker can be 100% impossible to 
 | Watchdog: changed DNS, VPN, proxy, removed blocks, with a notification and one-click fix | ✅ |
 | **Privileged background service**: re-applies protection by itself with no prompt, owns the settings (the user can't edit them), survives the app being closed | ✅ |
 | **Uninstall protection**: uninstalling needs the lock (Windows installer) | ✅ |
-| Partner alerted when the app or service is removed anyway | 📋 (needs partner alerts) |
+| Partner alerted when the app or service is removed anyway | ✅ (removal event, plus an alert when the computer goes quiet) |
 | Partner codes paused after 5 wrong guesses | ✅ |
 | Browser extension: blurs explicit images and blocks explicit pages *inside* allowed sites (Reddit, X), using an on-device AI model | 📋 |
 | Keyword blocking in searches and URLs | 📋 |
@@ -45,11 +45,12 @@ One honest rule shapes everything below. **No blocker can be 100% impossible to 
 | Partner code typed on the device | ✅ |
 | Waiting-time lock (1–72 hours, then a 24-hour window to confirm) | ✅ |
 | Removing blocked sites or loosening the lock needs the same permission | ✅ |
-| Partner app (web and phone) with invites | 📋 |
-| Alerts to the partner: protection weakened, VPN found, device offline, app uninstalled | 📋 |
-| Remote turn-off requests: the partner approves or declines from a distance | 📋 |
+| Partner app (web, installs on a phone) with one-time invites | ✅ |
+| Alerts to the partner: protection weakened, VPN found, device offline, app uninstalled | ✅ (phone push) |
+| Remote turn-off requests: the partner approves or declines from a distance | ✅ (signed on the partner's phone, checked on the computer) |
 | "I'm struggling" button that messages the partner | 📋 |
-| Several partners, weekly status summary (status only, never history) | 📋 |
+| Several partners (up to 5) | ✅ |
+| Weekly status summary (status only, never history), email alerts | 📋 |
 
 ## 4. Recovery support
 
@@ -79,7 +80,8 @@ One honest rule shapes everything below. **No blocker can be 100% impossible to 
 |---|---|
 | Local-first: no browsing history or screenshots, ever | ✅ |
 | Partner code stored only as a salted hash | ✅ |
-| End-to-end encryption for anything shared with partners | 📋 |
+| Partner approvals signed end to end; the server can't fake them | ✅ |
+| End-to-end encryption of alert contents | 📋 |
 | Open-source blocking core and an independent security audit | 📋 |
 | Clear privacy policy; delete-my-data | 📋 |
 
@@ -103,7 +105,7 @@ One honest rule shapes everything below. **No blocker can be 100% impossible to 
 ## Recommended build order
 
 1. ~~Privileged background service + uninstall protection~~ ✅ done.
-2. **Partner alerts SaaS.** Accounts, partner app, alerts, remote approval: what turns a blocker into accountability, and the paid tier.
+2. ~~Partner alerts: partner app, alerts, remote approval~~ ✅ done (server in `server/`). Billing for the paid tier is still to do.
 3. **Real-machine testing, signing, auto-update → first public release.**
 4. **Browser extension with on-device image filtering.** Closes the gap inside allowed sites.
 5. **Android**, then **iPhone/iPad**.

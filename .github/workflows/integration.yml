@@ -1,0 +1,25 @@
+name: integration
+
+on:
+  push:
+    paths: ['desktop/**', 'server/**', '.github/workflows/integration.yml']
+  pull_request:
+    paths: ['desktop/**', 'server/**', '.github/workflows/integration.yml']
+
+jobs:
+  partner-alerts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the partner server
+        working-directory: server
+        run: npm ci && npm run build
+      - name: Build the desktop app
+        working-directory: desktop
+        run: npm ci && npm run build
+      - name: Desktop app against the real partner server
+        working-directory: desktop
+        run: node scripts/partner-e2e.cjs

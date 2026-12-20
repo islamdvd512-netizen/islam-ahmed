@@ -49,7 +49,7 @@ html[dir="rtl"] body { line-height: 1.7; }
 .urge { grid-column: span 2; }
 .lock { grid-column: span 4; grid-row: span 2; }
 .reasons { grid-column: span 2; }
-.sites, .devices { grid-column: span 6; }
+.sites, .devices, .cloud { grid-column: span 6; }
 @media (max-width: 900px) { .grid > .card { grid-column: span 6; grid-row: auto; } }
 
 h2 { margin: 0 0 8px; font-size: 16px; }
@@ -150,3 +150,23 @@ code { font-size: 12px; background: rgba(255,255,255,.06); padding: 1px 5px; bor
 
 .topbar-end { display: flex; align-items: center; gap: 12px; }
 .language { width: auto; padding: 5px 10px; font-size: 13px; }
+
+/* Partner alerts */
+.cloud h3 { margin: 16px 0 8px; font-size: 15px; }
+.cloud-connect { display: grid; grid-template-columns: 1fr 1fr auto; gap: 0 12px; align-items: end; }
+.cloud-connect button { margin: 10px 0; }
+.cloud-partners { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.cloud-partners li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card-2); }
+.code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; letter-spacing: .06em; direction: ltr; unicode-bidi: isolate; }
+.invite { margin: 12px 0; padding: 14px; border-radius: 12px; border: 1px dashed var(--accent); }
+.invite .code { font-size: 26px; font-weight: 700; color: var(--accent); margin: 6px 0; }
+.invite .link { word-break: break-all; font-size: 13px; font-weight: 400; color: var(--muted); margin: 0 0 10px; }
+.notice { padding: 12px 14px; border-radius: 12px; margin: 10px 0; border: 1px solid var(--line); background: var(--card-2); }
+.notice.good { border-color: rgba(79,181,154,.5); background: rgba(79,181,154,.08); }
+.notice.wait { border-color: rgba(227,178,90,.4); background: rgba(227,178,90,.08); }
+.notice p { margin: 0 0 8px; }
+.check { display: flex; gap: 10px; align-items: center; margin: 14px 0; }
+.check input { width: auto; accent-color: var(--accent); }
+@media (max-width: 900px) { .cloud-connect { grid-template-columns: 1fr; } }
+/* Codes stay left-to-right (so groups keep their order) but line up with Arabic text. */
+html[dir="rtl"] .notice .code, html[dir="rtl"] .invite .code { text-align: right; }

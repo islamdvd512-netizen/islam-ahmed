@@ -38,6 +38,15 @@ export function backendFor(service: SteadfastService, onRemoved?: () => void): B
       if (onRemoved) setTimeout(onRemoved, 300); // after the reply has been sent
       return { ...result, settings: service.exportSettings() };
     },
+    cloudConnect: (server, name) => service.cloudConnect(String(server), String(name)),
+    cloudInvite: () => service.cloudInvite(),
+    cloudSync: () => service.cloudSync(),
+    cloudTrust: (id, code) => service.cloudTrust(String(id), str(code)),
+    cloudRemovePartner: (id, code) => service.cloudRemovePartner(String(id), str(code)),
+    cloudDisconnect: (code) => service.cloudDisconnect(str(code)),
+    cloudRequestApproval: (action, reason) => service.cloudRequestApproval(String(action), String(reason ?? '')),
+    cloudCancelRequest: () => service.cloudCancelRequest(),
+    cloudShareStreak: (share) => wrap(service.cloudShareStreak(share === true)),
   };
 }
 
@@ -56,5 +65,14 @@ export function handlersFor(backend: Backend): Handlers {
     checkHealth: () => backend.checkHealth(),
     setLanguage: ([language]) => backend.setLanguage(String(language)),
     removeService: ([code]) => backend.removeService(str(code)),
+    cloudConnect: ([server, name]) => backend.cloudConnect(String(server ?? ''), String(name ?? '')),
+    cloudInvite: () => backend.cloudInvite(),
+    cloudSync: () => backend.cloudSync(),
+    cloudTrust: ([id, code]) => backend.cloudTrust(String(id), str(code)),
+    cloudRemovePartner: ([id, code]) => backend.cloudRemovePartner(String(id), str(code)),
+    cloudDisconnect: ([code]) => backend.cloudDisconnect(str(code)),
+    cloudRequestApproval: ([action, reason]) => backend.cloudRequestApproval(String(action), String(reason ?? '')),
+    cloudCancelRequest: () => backend.cloudCancelRequest(),
+    cloudShareStreak: ([share]) => backend.cloudShareStreak(share === true),
   };
 }

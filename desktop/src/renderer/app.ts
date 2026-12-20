@@ -1,5 +1,5 @@
 import { isRtl, locale, t as translate, type Key, type Lang, type Params } from '../shared/i18n.js';
-import type { AppState, LockMode, Result, SteadfastApi } from '../shared/types';
+import type { AppState, CloudAction, LockMode, Result, SteadfastApi } from '../shared/types';
 
 declare global {
   interface Window { steadfast: SteadfastApi }
@@ -139,6 +139,23 @@ function askPartnerCode(text: Key, ok: Key, label: Key = 'partner.codeLabel'): P
   return ask({ title: t('disable.partnerTitle'), text: t(text), ok: t(ok), input: { label: t(label), type: 'password' } });
 }
 
+/** True when a partner's checked approval for this action is waiting to be used. */
+function approved(action: CloudAction): boolean {
+  const a = state.cloud?.approval;
+  return !!a && a.action === action && Date.parse(a.expiresAt) > Date.now();
+}
+
+/** Runs a lock-guarded action; if the partner code is needed, asks for it and tries once more. */
+async function withLock(work: (code?: string) => Promise<Result>, success: Key, params?: Params, text: Key = 'lock.loosenText'): Promise<Result> {
+  let result = await act(() => work(), success, params);
+  if (!result.ok && (result.code === 'code-required' || result.code === 'wrong-code')) {
+    const code = await askPartnerCode(text, 'common.confirm');
+    if (code === null) return result;
+    result = await act(() => work(code), success, params);
+  }
+  return result;
+}
+
 // ---------- rendering ----------
 
 function render(): void {
@@ -167,6 +184,7 @@ function render(): void {
   renderHealth();
   renderBackground();
   renderSites();
+  renderCloud();
 
   $('streak-days').textContent = String(state.streak.days);
   $('streak-unit').textContent = t('streak.unit', { count: state.streak.days });
@@ -231,7 +249,7 @@ function renderBackground(): void {
 
 /** Removing the background service needs the same permission as turning protection off. */
 async function removeBackground(): Promise<void> {
-  const needsCode = state.protection.enabled && state.lock.mode === 'partner' && state.lock.hasPartnerCode;
+  const needsCode = state.protection.enabled && state.lock.mode === 'partner' && state.lock.hasPartnerCode && !approved('remove-service');
   const answer = await ask({
     title: t('background.removeTitle'),
     text: needsCode ? `${t('background.removeText')} ${t('disable.partnerText')}` : t('background.removeText'),
@@ -282,6 +300,22 @@ function renderDisableArea(): void {
   area.replaceChildren();
   const { lock } = state;
 
+  // A partner approved turning off: no code or waiting needed, once.
+  if (approved('disable')) {
+    area.append(button(t('disable.turnOff'), 'danger', () => void turnOff()));
+    return;
+  }
+  renderLockedButtons(area);
+  // With a trusted partner, asking them is a second way through the lock.
+  const canAsk = lock.mode !== 'none' && (state.cloud?.trusted.length ?? 0) > 0;
+  const asking = state.cloud?.request?.status === 'pending' && state.cloud.request.action === 'disable';
+  if (canAsk && !asking) area.append(button(t('cloud.ask'), 'ghost', () => void askPartner('disable')));
+}
+
+/** The turn-off buttons the lock allows right now. */
+function renderLockedButtons(area: HTMLElement): void {
+  const { lock } = state;
+
   if (lock.mode === 'delay') {
     if (lock.pendingUntil && Date.parse(lock.pendingUntil) > Date.now()) {
       const box = document.createElement('div');
@@ -308,7 +342,7 @@ function renderDisableArea(): void {
 }
 
 async function turnOff(): Promise<void> {
-  if (state.lock.mode === 'partner' && state.lock.hasPartnerCode) {
+  if (state.lock.mode === 'partner' && state.lock.hasPartnerCode && !approved('disable')) {
     const code = await askPartnerCode('disable.partnerText', 'disable.confirmOk');
     if (code === null) return;
     await act(() => api.disableProtection(code), 'disable.done');
@@ -338,6 +372,163 @@ function renderLockFields(): void {
   $('partner-fields').hidden = mode !== 'partner';
   $('partner-hint').textContent = t(state.lock.hasPartnerCode && state.lock.mode === 'partner' ? 'lock.partnerHintSet' : 'lock.partnerHint');
 }
+
+// ---------- partner alerts ----------
+
+function actionText(action: CloudAction): string {
+  return t(`cloud.action.${action}` as Key);
+}
+
+function partnerRow(name: string, code: string, extra: HTMLElement[]): HTMLLIElement {
+  const li = document.createElement('li');
+  const info = document.createElement('div');
+  const b = document.createElement('b');
+  b.textContent = name;
+  const fp = document.createElement('div');
+  fp.className = 'muted small';
+  fp.append(t('cloud.safetyCode', { code: '' }));
+  const codeEl = document.createElement('span');
+  codeEl.className = 'code';
+  codeEl.textContent = code;
+  fp.append(codeEl);
+  info.append(b, fp);
+  li.append(info, ...extra);
+  return li;
+}
+
+function notice(kind: 'good' | 'wait' | '', text: string, actions: HTMLElement[] = []): HTMLDivElement {
+  const box = document.createElement('div');
+  box.className = `notice ${kind}`;
+  const p = document.createElement('p');
+  p.textContent = text;
+  box.append(p);
+  if (actions.length) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.append(...actions);
+    box.append(row);
+  }
+  return box;
+}
+
+function renderCloud(): void {
+  const cloud = state.cloud;
+  const form = $('cloud-connect');
+  form.hidden = !!cloud;
+  $('cloud-on').hidden = !cloud;
+  if (!cloud) {
+    const server = $<HTMLInputElement>('cloud-server');
+    if (!server.value && document.activeElement !== server) server.value = state.defaultServer;
+    const name = $<HTMLInputElement>('cloud-name');
+    if (!name.value && document.activeElement !== name) name.placeholder = t('cloud.defaultName');
+    return;
+  }
+
+  const status: string[] = [cloud.lastSyncAt ? t('cloud.status', { time: formatDate(cloud.lastSyncAt) }) : t('cloud.never')];
+  if (cloud.lastError === 'network') status.push(t('cloud.offline'));
+  else if (cloud.lastError === 'signed-out') status.push(t('cloud.signedOut'));
+  else if (cloud.lastError) status.push(t('cloud.serverError'));
+  if (cloud.queued) status.push(t('cloud.queued', { count: cloud.queued }));
+  $('cloud-status').textContent = status.join(' ');
+
+  const request = $('cloud-request');
+  request.replaceChildren();
+  if (cloud.approval) {
+    request.append(notice('good', t('cloud.approved', { name: cloud.approval.partnerName, action: actionText(cloud.approval.action), time: formatDate(cloud.approval.expiresAt) })));
+  }
+  if (cloud.request) {
+    const r = cloud.request;
+    const cancel = button(t('cloud.cancel'), '', () => void act(() => api.cloudCancelRequest()));
+    if (r.status === 'pending') request.append(notice('wait', t('cloud.waiting', { action: actionText(r.action) }), [cancel]));
+    else {
+      const key: Key = r.status === 'denied' ? 'cloud.denied' : r.status.startsWith('rejected') ? 'cloud.rejected' : 'cloud.expired';
+      request.append(notice('', t(key), [button(t('common.ok'), '', () => void act(() => api.cloudCancelRequest()))]));
+    }
+  }
+
+  const list = $('cloud-partners');
+  list.replaceChildren();
+  if (cloud.trusted.length === 0) {
+    const li = document.createElement('li');
+    li.className = 'muted';
+    li.textContent = t('cloud.noPartners');
+    list.append(li);
+  }
+  for (const p of cloud.trusted) {
+    list.append(partnerRow(p.name, p.fingerprint, [button(t('cloud.remove'), 'danger', () => void withLock((code) => api.cloudRemovePartner(p.id, code), 'cloud.removed'))]));
+  }
+
+  const pending = $('cloud-pending');
+  pending.replaceChildren();
+  for (const p of cloud.pending) {
+    const box = notice('wait', t('cloud.pending', { name: p.name }), [
+      button(t('cloud.trust', { name: p.name }), 'primary', () => void withLock((code) => api.cloudTrust(p.id, code), 'cloud.trusted', { name: p.name })),
+      button(t('cloud.remove'), '', () => void withLock((code) => api.cloudRemovePartner(p.id, code), 'cloud.removed')),
+    ]);
+    const code = document.createElement('p');
+    code.className = 'code invite-code';
+    code.textContent = p.fingerprint;
+    box.insertBefore(code, box.lastElementChild);
+    const note = document.createElement('p');
+    note.className = 'muted small';
+    note.textContent = t('cloud.trustNote');
+    box.insertBefore(note, box.lastElementChild);
+    pending.append(box);
+  }
+
+  const invite = $('cloud-invite');
+  invite.replaceChildren();
+  if (cloud.invite) {
+    const box = document.createElement('div');
+    box.className = 'invite';
+    const text = document.createElement('p');
+    text.className = 'muted small';
+    text.textContent = t('cloud.inviteText', { time: formatDate(cloud.invite.expiresAt) });
+    const code = document.createElement('div');
+    code.className = 'code';
+    code.textContent = cloud.invite.display;
+    const link = document.createElement('p');
+    link.className = 'link small code';
+    link.textContent = cloud.invite.link;
+    const inviteLink = cloud.invite.link;
+    const copy = button(t('cloud.copy'), '', () => {
+      void navigator.clipboard.writeText(inviteLink).then(() => toast(t('cloud.copied')));
+    });
+    box.append(text, code, link, copy);
+    invite.append(box);
+  } else if (cloud.trusted.length + cloud.pending.length < 5) {
+    invite.append(button(t('cloud.invite'), 'primary', () => void act(() => api.cloudInvite())));
+  }
+
+  $<HTMLInputElement>('cloud-streak').checked = cloud.shareStreak;
+}
+
+async function askPartner(action: CloudAction): Promise<void> {
+  const reason = await ask({ title: t('cloud.askTitle'), text: t('cloud.askText'), ok: t('cloud.askSend'), input: { label: t('cloud.askReason') } });
+  if (reason === null) return;
+  await act(() => api.cloudRequestApproval(action, reason), 'cloud.asked');
+}
+
+$('cloud-connect').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const server = $<HTMLInputElement>('cloud-server').value;
+  const name = $<HTMLInputElement>('cloud-name').value;
+  void act(() => api.cloudConnect(server, name), 'cloud.connected');
+});
+$('cloud-sync').addEventListener('click', () => void act(() => api.cloudSync(), 'cloud.synced'));
+$('cloud-streak').addEventListener('change', () => void act(() => api.cloudShareStreak($<HTMLInputElement>('cloud-streak').checked)));
+$('cloud-disconnect').addEventListener('click', async () => {
+  const sure = await ask({ title: t('cloud.disconnectTitle'), text: t('cloud.disconnectText'), ok: t('common.confirm') });
+  if (sure === null) return;
+  await withLock((code) => api.cloudDisconnect(code), 'cloud.disconnected');
+});
+
+// While waiting for a partner's answer, check every 20 seconds.
+window.setInterval(() => {
+  if (state?.cloud?.request?.status === 'pending' && document.visibilityState === 'visible') {
+    void api.cloudSync().then((r) => { state = r.state; render(); });
+  }
+}, 20_000);
 
 // ---------- events ----------
 
@@ -458,7 +649,7 @@ window.addEventListener('focus', () => { void api.checkHealth().then((r) => { st
 /** Lets the uninstaller continue (exit 0) only with the lock's permission; anything else cancels it. */
 async function uninstallCheck(): Promise<void> {
   document.body.classList.add('uninstall');
-  const needsCode = state.protection.enabled && state.lock.mode === 'partner' && state.lock.hasPartnerCode;
+  const needsCode = state.protection.enabled && state.lock.mode === 'partner' && state.lock.hasPartnerCode && !approved('disable');
   const answer = await ask({
     title: t('uninstall.title'),
     text: needsCode ? `${t('uninstall.text')} ${t('disable.partnerText')}` : t('uninstall.text'),

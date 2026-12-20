@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { dirname } from 'node:path';
 import { DEFAULT_REASONS, isLang, type Lang } from '../shared/i18n';
 import { DEFAULT_PROVIDER_ID } from './providers';
+import type { CloudSettings } from './cloud';
 import type { LockSettings } from './lock';
 import { newStreak, type StreakSettings } from './streak';
 
@@ -15,6 +16,8 @@ export interface Settings {
   blockedSites: string[];
   /** How often the background service repaired protection by itself. */
   repairs: { count: number; lastAt?: string };
+  /** Partner alerts, when connected to a partner server. */
+  cloud?: CloudSettings;
 }
 
 export function defaultSettings(now: Date, language: Lang = 'en'): Settings {

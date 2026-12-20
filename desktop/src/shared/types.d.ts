@@ -55,6 +55,34 @@ export interface AppState {
     checkedAt: string;
     problems: { kind: string; message: string; fixable: boolean }[];
   };
+  /** Partner alerts. Undefined until connected to a partner server. */
+  cloud?: CloudState;
+  /** Server address offered when connecting (from the build or STEADFAST_SERVER). */
+  defaultServer: string;
+}
+
+export type CloudAction = 'disable' | 'remove-service' | 'loosen-lock' | 'remove-sites';
+
+export interface CloudPartnerInfo {
+  id: string;
+  name: string;
+  /** Safety code worked out on this computer from the partner's key. */
+  fingerprint: string;
+  since: string;
+}
+
+export interface CloudState {
+  server: string;
+  trusted: CloudPartnerInfo[];
+  /** Joined on the server, but this computer doesn't accept their approvals yet. */
+  pending: CloudPartnerInfo[];
+  invite?: { display: string; link: string; expiresAt: string };
+  request?: { action: CloudAction; status: string; createdAt: string };
+  approval?: { action: CloudAction; expiresAt: string; partnerName: string };
+  shareStreak: boolean;
+  queued: number;
+  lastSyncAt?: string;
+  lastError?: string;
 }
 
 export type Result =
@@ -85,6 +113,16 @@ export interface SteadfastApi {
   exitApp(code: number): Promise<void>;
 
   checkHealth(): Promise<Result>;
+
+  cloudConnect(server: string, deviceName: string): Promise<Result>;
+  cloudInvite(): Promise<Result>;
+  cloudSync(): Promise<Result>;
+  cloudTrust(partnerId: string, partnerCode?: string): Promise<Result>;
+  cloudRemovePartner(partnerId: string, partnerCode?: string): Promise<Result>;
+  cloudDisconnect(partnerCode?: string): Promise<Result>;
+  cloudRequestApproval(action: CloudAction, reason: string): Promise<Result>;
+  cloudCancelRequest(): Promise<Result>;
+  cloudShareStreak(share: boolean): Promise<Result>;
   /** Called when the main process has new state (for example after a background check). */
   onStateChanged(listener: () => void): void;
 }

@@ -46,6 +46,17 @@ STEADFAST_DRY_RUN=1 STEADFAST_ENDPOINT=.dev-daemon/steadfast.sock npx electron .
 
 CI installs the real service on Windows, macOS and Linux runners, turns protection on through it, checks the lock, and removes it again (`scripts/ci-e2e.cjs`).
 
+## Partner alerts
+
+Connect to a partner server (see `../server`) in the **Partner alerts** card, invite a partner with a one-time code, and they get alerts on their phone. Partners see only whether protection works, never browsing.
+
+- **What is reported:** protection on/off, waiting time started or cancelled, lock loosened, sites removed from the block list, too many wrong codes, DNS changed, VPN or proxy found, part of the filter removed, background protection removed. Plus a check-in every 10 minutes: if it stops, partners hear that the computer went quiet.
+- **Who reports:** the background service when it is installed (so it keeps reporting when the app is closed), otherwise the app. Events wait in the settings while offline and are sent later.
+- **Asking a partner:** with a lock on, "Ask my partner to approve" sends a request with your reason. The partner's phone signs the approval with a key that never leaves it; this computer checks the signature with the key it saved when you trusted that partner, so the server can't forge one. An approval works once, for one action, for up to an hour.
+- **Trusting a partner** adds a way through the lock, so it needs the lock's permission. Compare the safety code with the one on their phone first. Removing a trusted partner or disconnecting also needs the lock, and partners are told.
+
+For development, `STEADFAST_SERVER=http://localhost:8787` fills in the server address. `scripts/partner-e2e.cjs` runs the app's partner features against the real server.
+
 Protection is set at the operating-system level, so it stays on when the app is closed. While it is on, the app starts with the computer (Windows, macOS) and keeps watching in the background.
 
 ## Run it
@@ -86,7 +97,8 @@ Safety rules in the code:
 
 ## Known limits (next steps)
 
-- **An administrator can still remove anything.** Someone with the admin password can delete the scheduled task, LaunchDaemon or service by hand. Nothing on a computer can stop its own administrator. What closes this gap is **partner alerts**: the service reports to the partner, so silence after removal becomes visible (next on the roadmap). Until then: keep your daily account a standard user and give the admin password to your partner.
+- **An administrator can still remove anything.** Someone with the admin password can delete the scheduled task, LaunchDaemon or service by hand. Nothing on a computer can stop its own administrator. With **partner alerts** on, this is no longer silent: the partner hears that the computer stopped checking in. Keep your daily account a standard user and give the admin password to your partner.
+- In background-service mode, a proxy set in the user's own session is shown in the app but not yet reported to partners (the service runs outside the user session).
 - On macOS and Linux there is no uninstaller to hook: deleting the app leaves the DNS protection in place, but stops the self-repair.
 - Without the background service, the lock lives in the user's own settings file.
 - DNS-over-HTTPS to an unknown server by IP address can't be blocked by hostname.

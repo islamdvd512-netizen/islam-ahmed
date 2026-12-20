@@ -15,6 +15,8 @@ import type { Endpoint } from './paths';
 export const METHODS = [
   'getState', 'enableProtection', 'requestDisable', 'cancelDisable', 'disableProtection', 'setLock',
   'resetStreak', 'setReasons', 'setBlockedSites', 'checkHealth', 'setLanguage', 'removeService',
+  'cloudConnect', 'cloudInvite', 'cloudSync', 'cloudTrust', 'cloudRemovePartner', 'cloudDisconnect',
+  'cloudRequestApproval', 'cloudCancelRequest', 'cloudShareStreak',
 ] as const;
 export type Method = typeof METHODS[number];
 
@@ -36,6 +38,15 @@ export interface Backend {
   checkHealth(): Promise<Result>;
   setLanguage(language: string): Promise<Result>;
   removeService(partnerCode?: string): Promise<RemoveResult>;
+  cloudConnect(server: string, deviceName: string): Promise<Result>;
+  cloudInvite(): Promise<Result>;
+  cloudSync(): Promise<Result>;
+  cloudTrust(partnerId: string, partnerCode?: string): Promise<Result>;
+  cloudRemovePartner(partnerId: string, partnerCode?: string): Promise<Result>;
+  cloudDisconnect(partnerCode?: string): Promise<Result>;
+  cloudRequestApproval(action: string, reason: string): Promise<Result>;
+  cloudCancelRequest(): Promise<Result>;
+  cloudShareStreak(share: boolean): Promise<Result>;
 }
 
 export type Handlers = Record<Method, (params: unknown[]) => Promise<unknown>>;
@@ -154,4 +165,13 @@ export class DaemonClient implements Backend {
   checkHealth() { return this.call<Result>('checkHealth'); }
   setLanguage(language: string) { return this.call<Result>('setLanguage', [language]); }
   removeService(partnerCode?: string) { return this.call<RemoveResult>('removeService', [partnerCode]); }
+  cloudConnect(server: string, deviceName: string) { return this.call<Result>('cloudConnect', [server, deviceName]); }
+  cloudInvite() { return this.call<Result>('cloudInvite'); }
+  cloudSync() { return this.call<Result>('cloudSync'); }
+  cloudTrust(partnerId: string, partnerCode?: string) { return this.call<Result>('cloudTrust', [partnerId, partnerCode]); }
+  cloudRemovePartner(partnerId: string, partnerCode?: string) { return this.call<Result>('cloudRemovePartner', [partnerId, partnerCode]); }
+  cloudDisconnect(partnerCode?: string) { return this.call<Result>('cloudDisconnect', [partnerCode]); }
+  cloudRequestApproval(action: string, reason: string) { return this.call<Result>('cloudRequestApproval', [action, reason]); }
+  cloudCancelRequest() { return this.call<Result>('cloudCancelRequest'); }
+  cloudShareStreak(share: boolean) { return this.call<Result>('cloudShareStreak', [share]); }
 }

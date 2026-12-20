@@ -37,6 +37,10 @@ describe('ids', () => {
     expect(verifySignature(keys.publicKey, message, 'nope')).toBe(false);
   });
 
+  it('fingerprints match the desktop app (same fixed value in its tests)', () => {
+    expect(fingerprint('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA')).toBe('CSM7 NBFR CAYQ');
+  });
+
   it('fingerprints are stable, short and differ per key', () => {
     const keys = partnerKeys();
     expect(fingerprint(keys.publicKey)).toMatch(/^[0-9A-Z]{4} [0-9A-Z]{4} [0-9A-Z]{4}$/);

@@ -4,8 +4,10 @@
  *
  * Started by the app's own executable with ELECTRON_RUN_AS_NODE=1, so it is plain Node: no Electron here.
  */
-import { appendFileSync, mkdirSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Platform } from '../../shared/types';
+import { CloudSyncer } from '../cloud-sync';
 import { isSupported } from '../enforcement';
 import { SteadfastService } from '../service';
 import { SettingsStore } from '../store';
@@ -35,9 +37,20 @@ function record(event: Record<string, unknown>): void {
   } catch { /* the data folder may have just been removed */ }
 }
 
+function appVersion(): string {
+  try {
+    return String(JSON.parse(readFileSync(join(__dirname, '..', '..', '..', 'package.json'), 'utf8')).version ?? '');
+  } catch {
+    return '';
+  }
+}
+
+const syncer = new CloudSyncer(() => service);
 const service = new SteadfastService(new SettingsStore(paths.settingsFile), platform, runDirect, () => new Date(), runProbe, {
   mode: 'service',
   onRepair: (problems) => record({ type: 'repair', problems: problems.map((p) => p.key) }),
+  onCloudEvent: () => syncer.kick(),
+  version: appVersion(),
 });
 
 let healing = false;
@@ -55,6 +68,9 @@ async function heal(): Promise<void> {
 
 async function removeSelf(): Promise<void> {
   record({ type: 'removed' });
+  syncer.stop();
+  // Tell partners before going away (the app keeps the queue too, in case this can't get through).
+  await Promise.race([syncer.now(), new Promise((r) => setTimeout(r, 8000))]);
   try {
     await runDirect(buildRemoveScript(platform));
   } finally {
@@ -67,6 +83,7 @@ serve(handlersFor(backendFor(service, () => void removeSelf())), paths.endpoint)
     record({ type: 'start', pid: process.pid });
     setTimeout(() => void heal(), 5000);
     setInterval(() => void heal(), HEAL_MS);
+    syncer.start();
   })
   .catch((error: Error) => {
     console.error(`Could not listen: ${error.message}`);

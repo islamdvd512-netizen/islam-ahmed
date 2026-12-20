@@ -44,7 +44,8 @@
     },
     "asarUnpack": [
       "dist/main/**",
-      "dist/shared/**"
+      "dist/shared/**",
+      "package.json"
     ],
     "nsis": {
       "oneClick": false,

@@ -98,6 +98,29 @@
       <button id="save-reasons" data-i18n="reasons.save"></button>
     </section>
 
+    <section class="card cloud" aria-labelledby="cloud-title">
+      <h2 id="cloud-title" data-i18n="cloud.title"></h2>
+      <p class="muted" data-i18n="cloud.desc"></p>
+      <form id="cloud-connect" class="cloud-connect" hidden>
+        <label class="field"><span data-i18n="cloud.server"></span><input id="cloud-server" dir="ltr" placeholder="https://" autocomplete="url" spellcheck="false"></label>
+        <label class="field"><span data-i18n="cloud.deviceName"></span><input id="cloud-name" maxlength="60" dir="auto"></label>
+        <button type="submit" class="primary" data-i18n="cloud.connect"></button>
+      </form>
+      <div id="cloud-on" hidden>
+        <p id="cloud-status" class="muted small"></p>
+        <div id="cloud-request"></div>
+        <h3 data-i18n="cloud.partners"></h3>
+        <ul id="cloud-partners" class="cloud-partners"></ul>
+        <div id="cloud-pending"></div>
+        <div id="cloud-invite"></div>
+        <label class="check"><input type="checkbox" id="cloud-streak"><span data-i18n="cloud.shareStreak"></span></label>
+        <div class="row">
+          <button id="cloud-sync" class="ghost" type="button" data-i18n="cloud.sync"></button>
+          <button id="cloud-disconnect" class="danger" type="button" data-i18n="cloud.disconnect"></button>
+        </div>
+      </div>
+    </section>
+
     <section class="card sites" aria-labelledby="sites-title">
       <h2 id="sites-title" data-i18n="sites.title"></h2>
       <p class="muted" data-i18n="sites.desc"></p>
