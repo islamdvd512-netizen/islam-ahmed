@@ -55,6 +55,8 @@ class DeviceOwnerTest {
             assertTrue("restriction $key", users.hasUserRestriction(key))
         }
         assertTrue("can't be uninstalled", dpm.isUninstallBlocked(admin, context.packageName))
+        // None of the VPN apps or other browsers are on the test emulator, so nothing is counted as hidden.
+        assertEquals(0, protection.status().hiddenApps)
         assertEquals("off", dpm.getApplicationRestrictions(admin, Policy.CHROME).getString("DnsOverHttpsMode"))
         assertEquals(1, dpm.getApplicationRestrictions(admin, Policy.CHROME).getInt("IncognitoModeAvailability"))
         assertEquals(DevicePolicyManager.PRIVATE_DNS_MODE_PROVIDER_HOSTNAME, dpm.getGlobalPrivateDnsMode(admin))

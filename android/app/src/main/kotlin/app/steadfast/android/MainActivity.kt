@@ -367,6 +367,8 @@ class MainActivity : Activity() {
         hint = getString(hintRes)
         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
         setSingleLine()
+        // Password fields default to a wide monospace font, which cuts the hint off.
+        typeface = Typeface.DEFAULT
     }
 
     private fun button(label: Int, primary: Boolean = false, onClick: () -> Unit) = Button(this).apply {

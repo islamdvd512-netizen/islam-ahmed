@@ -56,8 +56,9 @@ class Protection(
         val hidden = store.hiddenApps.toMutableSet()
         for (pkg in Policy.appsToHide(store.hideOtherBrowsers)) {
             safely("hide $pkg") {
-                // false when the app isn't installed: nothing to hide.
-                if (dpm.isApplicationHidden(admin, pkg) || dpm.setApplicationHidden(admin, pkg, true)) hidden += pkg
+                // false when the app isn't installed: nothing to hide. (isApplicationHidden can't tell, since it
+                // also says true for apps that aren't installed.)
+                if (dpm.setApplicationHidden(admin, pkg, true)) hidden += pkg
             }
         }
         store.hiddenApps = hidden
