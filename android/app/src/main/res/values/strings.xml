@@ -76,4 +76,5 @@
     <string name="remove_button">Remove</string>
     <string name="remove_failed">Couldn\'t remove it. Try again.</string>
     <string name="working">Working…</string>
+    <string name="other_language">العربية</string>
 </resources>

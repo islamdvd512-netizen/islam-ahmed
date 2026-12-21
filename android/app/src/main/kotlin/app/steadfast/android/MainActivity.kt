@@ -3,6 +3,7 @@ package app.steadfast.android
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -38,6 +39,15 @@ class MainActivity : Activity() {
     private var message: String? = null
     private var busy = false
 
+    override fun attachBaseContext(base: Context) {
+        // The language chosen in the app, if any; otherwise the phone's.
+        val lang = Store(base).lang
+        if (lang.isEmpty()) return super.attachBaseContext(base)
+        val config = android.content.res.Configuration(base.resources.configuration)
+        config.setLocale(java.util.Locale.forLanguageTag(lang))
+        super.attachBaseContext(base.createConfigurationContext(config))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = Store(this)
@@ -67,7 +77,19 @@ class MainActivity : Activity() {
     private fun render() {
         root.removeAllViews()
         val status = protection.status()
-        root.addView(text(getString(R.string.app_name), 26f, bold = true))
+        val arabic = resources.configuration.locales[0].language == "ar"
+        root.addView(LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            addView(text(getString(R.string.app_name), 26f, bold = true), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            addView(Button(this@MainActivity).apply {
+                text = getString(R.string.other_language)
+                isAllCaps = false
+                setOnClickListener {
+                    store.lang = if (arabic) "en" else "ar"
+                    recreate()
+                }
+            })
+        })
         val headline = when {
             !status.owner -> getString(R.string.status_not_owner)
             status.on -> getString(R.string.status_on)

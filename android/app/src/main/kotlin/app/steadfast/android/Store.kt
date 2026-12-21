@@ -52,6 +52,14 @@ class Store(context: Context) {
         get() = prefs.getStringSet("hiddenApps", emptySet())!!.toSet()
         set(value) = prefs.edit().putStringSet("hiddenApps", value).apply()
 
+    /** "en", "ar", or empty for the phone's own language. */
+    var lang: String
+        get() = prefs.getString("lang", "")!!
+        set(value) {
+            // Written at once: the screen is rebuilt in the new language right after.
+            prefs.edit().putString("lang", value).commit()
+        }
+
     var streakStart: Long
         get() = prefs.getLong("streakStart", 0)
         set(value) = prefs.edit().putLong("streakStart", value).apply()
