@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ثبات</string>
+    <string name="admin_description">يُبقي فلتر العائلة يعمل، ويمنع إزالته بدون شريكك.</string>
+
+    <string name="status_on">الحماية تعمل</string>
+    <string name="status_off">الحماية متوقفة</string>
+    <string name="status_not_owner">لم يتم الإعداد بعد</string>
+    <string name="days">اليوم %1$d</string>
+
+    <string name="setup_title">الإعداد</string>
+    <string name="setup_body">لقفل الحماية بحيث لا يمكن إلغاء تثبيتها أو إيقافها، يجب أن يصبح ثبات «مالك الجهاز». أندرويد يسمح بهذا مرة واحدة فقط، من كمبيوتر، ولا يوجد أي حساب على الهاتف.</string>
+    <string name="setup_steps">١. على الهاتف: الإعدادات ← الحسابات، واحذف كل الحسابات مؤقتًا (جوجل وسامسونج وغيرها). تُعيد إضافتها بعد ذلك.\n٢. على الهاتف: فعّل خيارات المطور وتصحيح USB.\n٣. وصّل الهاتف بكمبيوتر عليه أدوات أندرويد (adb)، وشغّل الأمر بالأسفل.\n٤. افتح ثبات مرة أخرى. يُطفأ تصحيح USB تلقائيًا عند تشغيل الحماية.</string>
+    <string name="copy">نسخ</string>
+    <string name="copied">تم النسخ</string>
+    <string name="setup_check">تحقق مرة أخرى</string>
+
+    <string name="settings_title">قبل التشغيل</string>
+    <string name="dns_title">فلتر العائلة</string>
+    <string name="dns_cleanbrowsing">CleanBrowsing Family (ويفرض البحث الآمن أيضًا)</string>
+    <string name="dns_cloudflare">Cloudflare للعائلات</string>
+    <string name="hide_browsers">إخفاء المتصفحات الأخرى، ليبقى كروم (الذي يقفله ثبات) هو المتصفح الوحيد</string>
+    <string name="code_title">رمز شريكك</string>
+    <string name="code_body">اطلب من الشخص الذي تثق به أن يكتب هنا رمزًا لا تعرفه أنت، ويحتفظ به. هو الطريقة الوحيدة لإيقاف الحماية بدون موافقته من تطبيق الشريك.</string>
+    <string name="code_hint">رمز الشريك (٦ حروف أو أرقام على الأقل)</string>
+    <string name="code_repeat_hint">اكتبه مرة أخرى</string>
+    <string name="code_save">حفظ الرمز</string>
+    <string name="code_saved">تم حفظ رمز الشريك.</string>
+    <string name="code_mismatch">الرمزان مختلفان.</string>
+    <string name="code_short">الرمز يحتاج ٦ حروف أو أرقام على الأقل.</string>
+    <string name="turn_on">تشغيل الحماية</string>
+    <string name="turn_on_needs_code">احفظ رمز شريكك أولًا.</string>
+
+    <string name="on_dns_ok">DNS العائلة يعمل ومقفل.</string>
+    <string name="on_dns_bad">DNS العائلة لا يعمل بعد. تتم إعادة المحاولة كل ١٥ دقيقة.</string>
+    <string name="on_vpn">هناك VPN يعمل.</string>
+    <string name="on_proxy">هناك بروكسي مضبوط على هذه الشبكة.</string>
+    <string name="on_hidden">تم إخفاء %1$d تطبيق (VPN ومتصفحات أخرى).</string>
+    <string name="on_locked">إلغاء التثبيت، ومسح الهاتف، والوضع الآمن، والمستخدمون الجدد، وVPN، وتغيير DNS كلها ممنوعة.</string>
+
+    <string name="off_title">الإيقاف</string>
+    <string name="off_body">الإيقاف يحتاج شريكك: رمزه، أو موافقته من تطبيق الشريك.</string>
+    <string name="off_code_hint">رمز الشريك</string>
+    <string name="off_with_code">الإيقاف بالرمز</string>
+    <string name="off_wrong">الرمز غير صحيح.</string>
+    <string name="off_paused">محاولات خاطئة كثيرة. حاول مرة أخرى بعد %1$s.</string>
+    <string name="off_ask">اطلب من شريكي</string>
+    <string name="off_reason_hint">السبب (يراه شريكك)</string>
+    <string name="off_waiting">في انتظار رد شريكك.</string>
+    <string name="off_check">تحقق من الرد</string>
+    <string name="off_cancel">إلغاء الطلب</string>
+    <string name="off_denied">رفض شريكك، أو انتهت مدة الطلب.</string>
+    <string name="off_refused">تعذّر التحقق من الموافقة، فلم تُستخدم.</string>
+    <string name="off_done">الحماية متوقفة.</string>
+
+    <string name="cloud_title">تنبيهات الشريك</string>
+    <string name="cloud_body">يُبلَّغ شريكك إذا أُوقفت الحماية أو تم الالتفاف عليها، ويمكنه الموافقة على الإيقاف من هاتفه.</string>
+    <string name="cloud_server_hint">عنوان خادم الشريك (https://…)</string>
+    <string name="cloud_connect">اتصال</string>
+    <string name="cloud_bad_server">العنوان غير صحيح. يجب أن يبدأ بـ https://</string>
+    <string name="cloud_connected">متصل. آخر فحص: %1$s</string>
+    <string name="cloud_never">ليس بعد</string>
+    <string name="cloud_error">تعذّر الوصول للخادم: %1$s</string>
+    <string name="cloud_invite">دعوة شريك</string>
+    <string name="cloud_invite_code">أعطِ شريكك هذا الرمز: %1$s</string>
+    <string name="cloud_pending">يريد أن يكون شريكك: %1$s. رمز الأمان %2$s. تأكد أنه نفس الرمز على شاشته.</string>
+    <string name="cloud_trust">ثقة</string>
+    <string name="cloud_trust_needs_code">أثناء عمل الحماية، إضافة شريك تحتاج رمز الشريك الحالي بالأعلى.</string>
+    <string name="cloud_trusted">الشريك: %1$s (رمز الأمان %2$s)</string>
+    <string name="cloud_disconnect">قطع الاتصال</string>
+    <string name="cloud_disconnect_locked">قطع الاتصال ممكن فقط والحماية متوقفة.</string>
+
+    <string name="remove_title">إزالة ثبات</string>
+    <string name="remove_body">يتخلى عن ملكية الجهاز ويفتح إلغاء التثبيت. ممكن فقط والحماية متوقفة.</string>
+    <string name="remove_button">إزالة</string>
+    <string name="remove_failed">تعذّرت الإزالة. حاول مرة أخرى.</string>
+    <string name="working">جارٍ العمل…</string>
+</resources>

@@ -33,8 +33,11 @@ One honest rule shapes everything below. **No blocker can be 100% impossible to 
 |---|---|
 | Windows, macOS | ✅ (needs testing on real machines before release) |
 | Linux | ✅ experimental |
-| Android: local VPN filter for Wi-Fi **and** mobile data, uninstall protection | 📋 |
-| iPhone / iPad: Screen Time API + system DNS settings | 📋 |
+| Android phones and tablets: device-owner app, locked family DNS on Wi-Fi **and** mobile data, uninstall, reset, safe mode, VPN and new-user blocking, Chrome locked down, turn-off by partner code or signed approval | ✅ (`android/`; tested on an emulator in CI, real phones still to try) |
+| Android: install from a QR code at first setup (no computer needed), Play Store listing | 📋 |
+| iPhone / iPad / Mac: lock profile from the partner app (family DNS, explicit content off, removal needs the partner's password; supervised devices can't remove it) | ✅ |
+| iPhone / iPad app: Screen Time API, alerts | 📋 |
+| Guide to making removal need the partner on every device ([docs/LOCKDOWN.md](LOCKDOWN.md)) | ✅ |
 | Browser extension (Chrome, Edge, Brave, Opera, Firefox, Firefox for Android): also covers ChromeOS and school computers | ✅ (store listing to do) |
 | Desktop app force-installs and locks the extension through browser policy | 📋 (needs the store ID) |
 | Router: guided setup for common routers, later a router app or partnership | 📋 |
@@ -110,5 +113,5 @@ One honest rule shapes everything below. **No blocker can be 100% impossible to 
 2. ~~Partner alerts: partner app, alerts, remote approval~~ ✅ done (server in `server/`). Billing for the paid tier is still to do.
 3. ~~Release workflow and auto-update~~ ✅ done. Signing needs the owner's certificates.
 4. ~~Browser extension with on-device image filtering~~ ✅ done. Store listings still to do.
-5. **Android**, then **iPhone/iPad**.
+5. ~~Android~~ ✅ done (device owner). ~~iPhone/iPad lock profile~~ ✅ done. An iPhone app with Screen Time is next.
 6. **Recovery program** (insights, course, faith mode), then more languages.
