@@ -5,9 +5,14 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
+import android.graphics.drawable.StateListDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.text.InputType
 import android.text.format.DateUtils
@@ -15,6 +20,10 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.view.WindowInsets
+import android.view.WindowInsetsController
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
@@ -35,7 +44,10 @@ class MainActivity : Activity() {
     private lateinit var store: Store
     private lateinit var protection: Protection
     private lateinit var sync: Sync
+    private lateinit var scroll: ScrollView
+    private lateinit var header: LinearLayout
     private lateinit var root: LinearLayout
+    private var barsBottom = 0
     private var message: String? = null
     private var busy = false
 
@@ -53,11 +65,25 @@ class MainActivity : Activity() {
         store = Store(this)
         protection = Protection(this)
         sync = Sync(this)
+        header = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(20), dp(20), dp(28))
+        }
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(24), dp(16), dp(32))
+            setPadding(dp(16), dp(4), dp(16), dp(32))
         }
-        setContentView(ScrollView(this).apply { addView(root) })
+        scroll = ScrollView(this).apply {
+            isFillViewport = true
+            setBackgroundColor(getColor(R.color.background))
+            addView(LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(header)
+                addView(root)
+            })
+        }
+        setContentView(scroll)
+        edgeToEdge()
         if (protection.isDeviceOwner) CheckJob.schedule(this)
     }
 
@@ -72,22 +98,64 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
+    /**
+     * Draws behind the status and navigation bars (Android 15 does this for every app), and keeps the header,
+     * the last card and the field being typed in clear of the bars and the keyboard.
+     */
+    private fun edgeToEdge() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        window.setDecorFitsSystemWindows(false)
+        @Suppress("DEPRECATION")
+        window.statusBarColor = Color.TRANSPARENT
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = Color.TRANSPARENT
+        // Light icons on the dark header, dark icons over the light page at the bottom.
+        window.insetsController?.setSystemBarsAppearance(
+            WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+            WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+        )
+        scroll.setOnApplyWindowInsetsListener { _, insets ->
+            val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            val ime = insets.getInsets(WindowInsets.Type.ime())
+            header.setPadding(dp(20) + bars.left, dp(16) + bars.top, dp(20) + bars.right, dp(28))
+            root.setPadding(dp(16) + bars.left, dp(4), dp(16) + bars.right, dp(32) + if (ime.bottom > 0) 0 else bars.bottom)
+            barsBottom = bars.bottom
+            // A shorter scroll view keeps the focused field above the keyboard.
+            val params = scroll.layoutParams as FrameLayout.LayoutParams
+            if (params.bottomMargin != ime.bottom) {
+                params.bottomMargin = ime.bottom
+                scroll.layoutParams = params
+            }
+            insets
+        }
+    }
+
     // ----- screen -----
 
     private fun render() {
         root.removeAllViews()
+        header.removeAllViews()
         val status = protection.status()
         val arabic = resources.configuration.locales[0].language == "ar"
-        root.addView(LinearLayout(this).apply {
+
+        // The header: the shield, the name, the language switch, then the state in large type.
+        header.background = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            if (status.on) intArrayOf(getColor(R.color.brand_dark), getColor(R.color.brand)) else intArrayOf(getColor(R.color.off_dark), getColor(R.color.off)),
+        )
+        header.addView(LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
-            addView(text(getString(R.string.app_name), 26f, bold = true), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-            addView(Button(this@MainActivity).apply {
-                text = getString(R.string.other_language)
-                isAllCaps = false
-                setOnClickListener {
-                    store.lang = if (arabic) "en" else "ar"
-                    recreate()
-                }
+            addView(ImageView(this@MainActivity).apply {
+                setImageResource(R.drawable.shield)
+                imageTintList = ColorStateList.valueOf(getColor(if (status.on) R.color.dawn else android.R.color.white))
+                contentDescription = null
+            }, LinearLayout.LayoutParams(dp(36), dp(36)))
+            addView(text(getString(R.string.app_name), 20f, color = android.R.color.white, weight = MEDIUM).apply {
+                setPadding(dp(10), 0, dp(10), 0)
+            }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            addView(pill(getString(R.string.other_language)) {
+                store.lang = if (arabic) "en" else "ar"
+                recreate()
             })
         })
         val headline = when {
@@ -95,13 +163,17 @@ class MainActivity : Activity() {
             status.on -> getString(R.string.status_on)
             else -> getString(R.string.status_off)
         }
-        root.addView(text(headline, 18f, color = if (status.on) R.color.good else R.color.bad, bold = true))
+        header.addView(text(headline, 30f, color = android.R.color.white, weight = MEDIUM).apply {
+            setPadding(0, dp(28), 0, 0)
+            setLineSpacing(0f, 1.05f)
+        })
         if (status.on && store.streakStart > 0) {
             val days = ((System.currentTimeMillis() - store.streakStart) / 86_400_000L).toInt() + 1
-            root.addView(text(getString(R.string.days, days), 15f, color = R.color.muted))
+            header.addView(text(getString(R.string.days, days), 17f, color = R.color.dawn, weight = MEDIUM))
         }
-        message?.let { root.addView(text(it, 15f, color = R.color.brand_dark, bold = true)) }
-        if (busy) root.addView(text(getString(R.string.working), 15f, color = R.color.muted))
+
+        message?.let { root.addView(notice(it)) }
+        if (busy) root.addView(notice(getString(R.string.working)))
 
         when {
             !status.owner -> setupCard()
@@ -122,7 +194,13 @@ class MainActivity : Activity() {
         val c = card(R.string.setup_title)
         c.addView(text(getString(R.string.setup_body)))
         c.addView(text(getString(R.string.setup_steps)))
-        val command = text(getString(R.string.setup_command), 14f, mono = true).apply { setTextIsSelectable(true) }
+        val command = text(getString(R.string.setup_command), 14f, color = R.color.brand_dark, mono = true).apply {
+            setTextIsSelectable(true)
+            background = rounded(R.color.brand_soft, 12)
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            textDirection = View.TEXT_DIRECTION_LTR
+            layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(10) }
+        }
         c.addView(command)
         c.addView(button(R.string.copy) {
             val clipboard = getSystemService(ClipboardManager::class.java)!!
@@ -141,6 +219,9 @@ class MainActivity : Activity() {
                 id = View.generateViewId()
                 text = getString(if (dns == Policy.Dns.CLEANBROWSING) R.string.dns_cleanbrowsing else R.string.dns_cloudflare)
                 isChecked = store.dns == dns
+                textSize = 16f
+                buttonTintList = ColorStateList.valueOf(getColor(R.color.brand))
+                setPadding(dp(8), dp(10), 0, dp(10))
                 setOnClickListener { store.dns = dns }
             })
         }
@@ -148,10 +229,13 @@ class MainActivity : Activity() {
         c.addView(CheckBox(this).apply {
             text = getString(R.string.hide_browsers)
             isChecked = store.hideOtherBrowsers
+            textSize = 16f
+            buttonTintList = ColorStateList.valueOf(getColor(R.color.brand))
+            setPadding(dp(8), dp(10), 0, dp(10))
             setOnCheckedChangeListener { _, checked -> store.hideOtherBrowsers = checked }
         })
 
-        c.addView(text(getString(R.string.code_title), 17f, bold = true))
+        c.addView(text(getString(R.string.code_title), 17f, bold = true).apply { setPadding(0, dp(18), 0, dp(4)) })
         c.addView(text(getString(R.string.code_body)))
         if (store.partnerCodeHash != null) c.addView(text(getString(R.string.code_saved), color = R.color.good, bold = true))
         val code = secret(R.string.code_hint)
@@ -178,7 +262,7 @@ class MainActivity : Activity() {
     }
 
     private fun onCard(status: Protection.Status) {
-        val c = card(R.string.status_on)
+        val c = card(R.string.on_title)
         c.addView(text(getString(if (status.dnsOk) R.string.on_dns_ok else R.string.on_dns_bad), color = if (status.dnsOk) R.color.good else R.color.bad))
         if ("vpn" in status.problems) c.addView(text(getString(R.string.on_vpn), color = R.color.bad))
         if ("proxy" in status.problems) c.addView(text(getString(R.string.on_proxy), color = R.color.bad))
@@ -199,7 +283,7 @@ class MainActivity : Activity() {
         if (store.connected && store.trusted.isNotEmpty()) {
             val pending = store.request
             if (pending == null) {
-                val reason = EditText(this).apply { hint = getString(R.string.off_reason_hint) }
+                val reason = field(R.string.off_reason_hint)
                 c.addView(reason)
                 c.addView(button(R.string.off_ask) {
                     val why = reason.text.toString().take(280)
@@ -230,10 +314,8 @@ class MainActivity : Activity() {
         val c = card(R.string.cloud_title)
         c.addView(text(getString(R.string.cloud_body)))
         if (!store.connected) {
-            val server = EditText(this).apply {
-                hint = getString(R.string.cloud_server_hint)
+            val server = field(R.string.cloud_server_hint).apply {
                 inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
-                setSingleLine()
             }
             c.addView(server)
             c.addView(button(R.string.cloud_connect) {
@@ -337,54 +419,106 @@ class MainActivity : Activity() {
     private fun card(title: Int): LinearLayout {
         val c = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(12), dp(16), dp(12))
-            background = GradientDrawable().apply {
-                setColor(getColor(R.color.card))
-                cornerRadius = dp(12).toFloat()
-            }
-            layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(16) }
+            setPadding(dp(20), dp(18), dp(20), dp(20))
+            background = rounded(R.color.card, 20)
+            elevation = dp(1).toFloat()
+            layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(14) }
         }
-        c.addView(text(getString(title), 18f, bold = true))
+        c.addView(text(getString(title), 19f, weight = MEDIUM).apply { setPadding(0, 0, 0, dp(6)) })
         root.addView(c)
         return c
     }
 
-    private fun text(value: String, size: Float = 15f, color: Int = R.color.text, bold: Boolean = false, mono: Boolean = false) =
+    private fun notice(value: String) = text(value, 15f, color = R.color.brand_dark, weight = MEDIUM).apply {
+        background = rounded(R.color.brand_soft, 14)
+        setPadding(dp(16), dp(12), dp(16), dp(12))
+        layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(14) }
+    }
+
+    private fun text(value: String, size: Float = 15f, color: Int = R.color.text, bold: Boolean = false, mono: Boolean = false, weight: Int = if (bold) MEDIUM else REGULAR) =
         TextView(this).apply {
             text = value
             textSize = size
             setTextColor(getColor(color))
             typeface = when {
                 mono -> Typeface.MONOSPACE
-                bold -> Typeface.DEFAULT_BOLD
+                weight == MEDIUM -> Typeface.create("sans-serif-medium", Typeface.NORMAL)
                 else -> Typeface.DEFAULT
             }
+            if (color == R.color.text && size <= 16f && !bold) setTextColor(getColor(R.color.muted))
+            setLineSpacing(0f, 1.2f)
             textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             setPadding(0, dp(4), 0, dp(4))
         }
 
-    private fun secret(hintRes: Int) = EditText(this).apply {
-        hint = getString(hintRes)
+    private fun secret(hintRes: Int) = field(hintRes).apply {
         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-        setSingleLine()
         // Password fields default to a wide monospace font, which cuts the hint off.
         typeface = Typeface.DEFAULT
+    }
+
+    /** A framed text field: a thin border, and the brand colour while typing. */
+    private fun field(hintRes: Int) = EditText(this).apply {
+        hint = getString(hintRes)
+        textSize = 16f
+        setSingleLine()
+        setTextColor(getColor(R.color.text))
+        setHintTextColor(getColor(R.color.muted))
+        background = StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_focused), rounded(R.color.card, 12, stroke = R.color.brand, strokeWidth = 2))
+            addState(intArrayOf(), rounded(R.color.field, 12, stroke = R.color.line, strokeWidth = 1))
+        }
+        setPadding(dp(14), dp(12), dp(14), dp(12))
+        minHeight = dp(52)
+        layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(10) }
     }
 
     private fun button(label: Int, primary: Boolean = false, onClick: () -> Unit) = Button(this).apply {
         text = getString(label)
         isAllCaps = false
-        if (primary) {
-            setTextColor(getColor(android.R.color.white))
-            background = GradientDrawable().apply {
-                setColor(getColor(R.color.brand))
-                cornerRadius = dp(8).toFloat()
-            }
-        }
+        textSize = 16f
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        stateListAnimator = null
+        setTextColor(getColor(if (primary) android.R.color.white else R.color.brand_dark))
+        val shape = rounded(if (primary) R.color.brand else R.color.brand_soft, 14)
+        background = RippleDrawable(ColorStateList.valueOf(getColor(if (primary) R.color.brand_dark else R.color.line)), shape, null)
         gravity = Gravity.CENTER
-        layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8) }
+        minHeight = dp(52)
+        layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(12) }
         setOnClickListener { if (!busy) onClick() }
     }
 
+    /** A small outlined button on the dark header. */
+    private fun pill(label: String, onClick: () -> Unit) = Button(this).apply {
+        text = label
+        isAllCaps = false
+        textSize = 15f
+        stateListAnimator = null
+        setTextColor(getColor(android.R.color.white))
+        background = RippleDrawable(
+            ColorStateList.valueOf(0x33FFFFFF),
+            GradientDrawable().apply {
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), 0x99FFFFFF.toInt())
+            },
+            null,
+        )
+        minHeight = dp(44)
+        minimumHeight = dp(44)
+        setPadding(dp(16), 0, dp(16), 0)
+        setOnClickListener { onClick() }
+    }
+
+    private fun rounded(fill: Int, radius: Int, stroke: Int? = null, strokeWidth: Int = 1) = GradientDrawable().apply {
+        setColor(getColor(fill))
+        cornerRadius = dp(radius).toFloat()
+        if (stroke != null) setStroke(dp(strokeWidth), getColor(stroke))
+    }
+
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private companion object {
+        const val REGULAR = 400
+        const val MEDIUM = 500
+    }
 }

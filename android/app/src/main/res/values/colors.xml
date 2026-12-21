@@ -1,11 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="brand">#1F6F5C</color>
-    <color name="brand_dark">#16503F</color>
-    <color name="background">#F6F7F5</color>
+    <color name="brand_dark">#0F3B31</color>
+    <color name="brand_soft">#E3F0EB</color>
+    <color name="dawn">#F4C95D</color>
+    <color name="off_dark">#26302D</color>
+    <color name="off">#414D49</color>
+    <color name="background">#F3F5F4</color>
     <color name="card">#FFFFFF</color>
-    <color name="text">#1B1F1D</color>
-    <color name="muted">#5B6461</color>
+    <color name="field">#F7F9F8</color>
+    <color name="line">#D9E1DD</color>
+    <color name="text">#14201C</color>
+    <color name="muted">#5B6763</color>
     <color name="good">#1F6F5C</color>
     <color name="bad">#B3261E</color>
+    <color name="bad_soft">#FBE9E7</color>
 </resources>

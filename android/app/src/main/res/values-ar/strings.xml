@@ -4,6 +4,7 @@
     <string name="admin_description">يُبقي فلتر العائلة يعمل، ويمنع إزالته بدون شريكك.</string>
 
     <string name="status_on">الحماية تعمل</string>
+    <string name="on_title">ما الذي تحميه الآن</string>
     <string name="status_off">الحماية متوقفة</string>
     <string name="status_not_owner">لم يتم الإعداد بعد</string>
     <string name="days">اليوم %1$d</string>
