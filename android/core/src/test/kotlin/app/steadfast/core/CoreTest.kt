@@ -110,7 +110,8 @@ class PolicyTest {
         val old = Policy.restrictionsFor(29)
         assertTrue("disallow_config_private_dns" in old)
         assertFalse("no_add_clone_profile" in old)
-        assertTrue("no_add_clone_profile" in Policy.restrictionsFor(34))
+        assertFalse("no_add_clone_profile" in Policy.restrictionsFor(34))
+        assertTrue("no_add_clone_profile" in Policy.restrictionsFor(35))
         assertTrue(Policy.restrictionsFor(35).containsAll(listOf("no_factory_reset", "no_safe_boot", "no_config_vpn", "no_debugging_features")))
     }
 

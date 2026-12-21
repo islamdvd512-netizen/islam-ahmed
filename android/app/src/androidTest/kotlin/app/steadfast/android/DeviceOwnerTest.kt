@@ -67,7 +67,10 @@ class DeviceOwnerTest {
         // The right one (spaces, dashes and case don't matter) lifts every rule.
         assertEquals(Sync.CodeResult.Right, sync.turnOffWithCode("trust 1234"))
         assertFalse(store.protectionOn)
-        for (r in Policy.RESTRICTIONS) assertFalse("restriction ${r.key} lifted", users.hasUserRestriction(r.key))
+        // Android itself keeps "no work profile" on every device that has a device owner.
+        for (r in Policy.RESTRICTIONS.filter { it.key != UserManager.DISALLOW_ADD_MANAGED_PROFILE }) {
+            assertFalse("restriction ${r.key} lifted", users.hasUserRestriction(r.key))
+        }
         assertFalse(dpm.isUninstallBlocked(admin, context.packageName))
         assertTrue(dpm.getApplicationRestrictions(admin, Policy.CHROME).isEmpty)
         assertEquals(DevicePolicyManager.PRIVATE_DNS_MODE_OPPORTUNISTIC, dpm.getGlobalPrivateDnsMode(admin))

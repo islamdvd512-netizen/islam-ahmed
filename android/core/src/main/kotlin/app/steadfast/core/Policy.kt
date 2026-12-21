@@ -23,7 +23,7 @@ object Policy {
         Restriction("no_config_vpn", 21, "A VPN would go around the family DNS; this also stops VPN apps from starting."),
         Restriction("no_add_user", 21, "A new user or guest wouldn't be protected."),
         Restriction("no_add_managed_profile", 26, "A work profile wouldn't be protected."),
-        Restriction("no_add_clone_profile", 34, "A clone profile wouldn't be protected."),
+        Restriction("no_add_clone_profile", 35, "A clone profile wouldn't be protected."),
         Restriction("no_remove_user", 21, "Keeps the protected user in place."),
         Restriction("no_debugging_features", 21, "USB debugging could be used to take the protection off."),
         Restriction("no_install_unknown_sources_globally", 29, "Apps from outside the store could bring a way around it."),
