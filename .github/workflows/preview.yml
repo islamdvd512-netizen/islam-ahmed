@@ -4,7 +4,7 @@ name: preview
 # straight from a phone, tablet or computer without signing in to GitHub.
 on:
   push:
-    branches: ['claude/nice-cannon-b0avku']
+    branches: ['main', 'claude/nice-cannon-b0avku']
   workflow_dispatch:
 
 permissions:
@@ -116,6 +116,15 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # Same names every time, so links (like the website's download buttons) always get the newest build.
+          cd files
+          mv Steadfast*Setup*.exe Steadfast-Setup-windows.exe
+          mv Steadfast*.dmg Steadfast-mac.dmg
+          mv Steadfast*.AppImage Steadfast-linux.AppImage
+          mv steadfast*.deb Steadfast-linux.deb
+          mv steadfast-chrome-*.zip Steadfast-extension-chrome.zip
+          mv steadfast-firefox-*.zip Steadfast-extension-firefox.zip
+          cd ..
           ls -la files
           gh release delete preview --cleanup-tag --yes || true
           gh release create preview files/* --prerelease --target "$GITHUB_SHA" \

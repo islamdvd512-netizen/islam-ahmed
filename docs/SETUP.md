@@ -6,8 +6,8 @@ About 30 minutes for all three. You need the person you trust next to you for th
 
 | File | For |
 |---|---|
-| `Steadfast.Setup.….exe` | Windows laptop |
-| `Steadfast-….dmg` | Mac laptop (Apple silicon) |
+| `Steadfast-Setup-windows.exe` | Windows laptop |
+| `Steadfast-mac.dmg` | Mac laptop (M1 or newer) |
 | `Steadfast-android.apk` | Android phone and tablet |
 
 These are test builds. They aren't signed with a paid certificate yet, so Windows and Android warn you once before installing.
@@ -18,7 +18,7 @@ These are test builds. They aren't signed with a paid certificate yet, so Window
 
 ![The desktop app before protection is on](images/desktop-en.png)
 
-1. Download `Steadfast.Setup.….exe` and open it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**.
+1. Download `Steadfast-Setup-windows.exe` and open it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**.
 2. Open Steadfast. Keep **CleanBrowsing Family** and click **Turn on protection**. Windows asks for your password: click **Yes**.
 3. Click **Turn on background protection** and click **Yes** again. Now changes to the filter are undone by themselves, and the app can't be uninstalled without the lock.
 4. Under **Lock**, choose **Accountability partner**. **Partner:** type a code you don't see, twice, and click **Save lock**. Write it down and keep it.
