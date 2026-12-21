@@ -26,8 +26,13 @@ class DeviceOwnerTest {
     private val users = context.getSystemService(UserManager::class.java)!!
     private val admin = ComponentName(context, AdminReceiver::class.java)
 
-    // Blocking USB debugging would end the test run itself, so only that one rule is left out here.
-    private val protection = Protection(context, skip = setOf("no_debugging_features"))
+    init {
+        // Blocking USB debugging would end the test run itself, so only that one rule is left out here,
+        // also by the app's own background check, which runs in this process too.
+        Protection.testSkip = setOf("no_debugging_features")
+    }
+
+    private val protection = Protection(context)
     private val sync = Sync(context, protection)
     private val store = Store(context)
 

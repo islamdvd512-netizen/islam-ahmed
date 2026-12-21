@@ -17,7 +17,7 @@ import app.steadfast.core.Policy
 class Protection(
     private val context: Context,
     /** Rules left out. Only the emulator test uses this: blocking USB debugging would cut off the test itself. */
-    private val skip: Set<String> = emptySet(),
+    private val skip: Set<String> = testSkip,
 ) {
     private val dpm = context.getSystemService(DevicePolicyManager::class.java)!!
     private val admin = ComponentName(context, AdminReceiver::class.java)
@@ -34,7 +34,10 @@ class Protection(
     val isDeviceOwner: Boolean get() = dpm.isDeviceOwnerApp(context.packageName)
 
     /** Turns everything on (or puts back what is missing). Does network work: never call on the main thread. */
-    fun apply(): Status {
+    fun apply(): Status = synchronized(LOCK) { applyLocked() }
+
+    private fun applyLocked(): Status {
+        // Checked inside the lock: a check that started just before turning off must not put the rules back.
         if (!isDeviceOwner || !store.protectionOn) return status()
         for (key in Policy.restrictionsFor(Build.VERSION.SDK_INT) - skip) safely("restriction $key") { dpm.addUserRestriction(admin, key) }
         safely("uninstall") { dpm.setUninstallBlocked(admin, context.packageName, true) }
@@ -62,7 +65,9 @@ class Protection(
     }
 
     /** Lifts every rule. Only called once the partner agreed (their code or their signed approval). */
-    fun lift() {
+    fun lift(): Unit = synchronized(LOCK) { liftLocked() }
+
+    private fun liftLocked() {
         if (!isDeviceOwner) return
         for (r in Policy.RESTRICTIONS) safely("clear ${r.key}") { dpm.clearUserRestriction(admin, r.key) }
         safely("uninstall") { dpm.setUninstallBlocked(admin, context.packageName, false) }
@@ -129,5 +134,13 @@ class Protection(
 
     companion object {
         const val TAG = "Steadfast"
+        private val LOCK = Any()
+
+        /**
+         * Set only by the emulator test, in memory: the 15-minute check runs in the same process and must leave out
+         * the same rules. Never stored, so nothing outside the app can set it.
+         */
+        @Volatile
+        var testSkip: Set<String> = emptySet()
     }
 }
