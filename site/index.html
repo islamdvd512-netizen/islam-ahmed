@@ -5,117 +5,311 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Steadfast: keep adult content off every device</title>
   <meta name="description" content="Blocks adult content on laptops, Android phones and tablets, iPhones and browsers, with a lock held by someone you trust. Arabic and English.">
+  <meta name="theme-color" content="#0c2a23">
   <link rel="icon" href="favicon.png">
+  <link rel="preload" href="fonts/readex-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="top">
-    <a class="brand" href="#"><img src="images/icon.png" alt="" width="32" height="32"><span data-t="name">Steadfast</span></a>
-    <button id="lang" type="button" lang="ar">العربية</button>
-  </header>
+  <svg width="0" height="0" class="sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-laptop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></symbol>
+      <symbol id="i-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/></symbol>
+      <symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+      <symbol id="i-tablet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M11 18h2"/></symbol>
+      <symbol id="i-browser" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M6.5 6.5h.01M9 6.5h.01"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3M14 9l2 2"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 1 1 12 0v5l2 2H4l2-2Z"/><path d="M10 21h4"/></symbol>
+      <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.2 2.4-2.4 3.7M6.6 6.6C4.4 8 2.8 10.2 2 12c1 2.5 5 7 10 7 1.8 0 3.4-.5 4.8-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="m8 12.5 2.8 2.8L16 9.5"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9S14.5 18.3 12 21c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="hero">
+    <svg class="sky" viewBox="0 0 1440 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stop-color="#f4c95d" stop-opacity="0.42"/>
+          <stop offset="1" stop-color="#f4c95d" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fbe3a0"/>
+          <stop offset="1" stop-color="#f0b941"/>
+        </linearGradient>
+      </defs>
+      <g fill="#fff" opacity="0.5">
+        <circle cx="120" cy="90" r="1.4"/><circle cx="300" cy="160" r="1"/><circle cx="520" cy="70" r="1.2"/>
+        <circle cx="690" cy="140" r="0.9"/><circle cx="1240" cy="80" r="1.3"/><circle cx="1360" cy="190" r="1"/>
+        <circle cx="980" cy="60" r="1"/><circle cx="60" cy="260" r="0.9"/><circle cx="420" cy="250" r="0.8"/>
+      </g>
+      <circle cx="900" cy="470" r="420" fill="url(#glow)"/>
+      <circle class="sun-disc" cx="900" cy="470" r="150" fill="url(#sun)"/>
+      <path fill="#174a3d" d="M0 520C240 440 420 470 640 430S1100 450 1440 400V720H0Z"/>
+      <path fill="#1f5e4d" d="M0 600C300 540 520 590 760 550S1200 560 1440 520V720H0Z"/>
+      <path class="hill-front" d="M0 690C360 655 700 700 1000 672S1340 662 1440 655V720H0Z"/>
+    </svg>
+
+    <header class="top wrap">
+      <a class="brand" href="#"><img src="images/icon.png" alt="" width="34" height="34"><span data-t="name">Steadfast</span></a>
+      <nav aria-label="Sections">
+        <a href="#download" data-t="nav.download">Download</a>
+        <a href="#setup" data-t="nav.setup">Set up</a>
+        <a href="#partner" data-t="nav.partner">For partners</a>
+        <a href="#questions" data-t="nav.questions">Questions</a>
+      </nav>
+      <button id="lang" class="button ghost" type="button" lang="ar">العربية</button>
+    </header>
+
+    <section class="hero-grid wrap">
+      <div class="hero-copy">
+        <h1 data-t="hero.title">Keep adult content off every device. <span class="glow">Locked by someone you trust.</span></h1>
+        <p class="lead" data-t="hero.text">Steadfast blocks adult sites and images on your laptop, phone and tablet. Turning it off or removing it needs a code only your partner knows, and they hear about it if anything changes.</p>
+        <div class="buttons">
+          <a class="button dawn" href="#download"><svg aria-hidden="true"><use href="#i-download"/></svg><span data-t="hero.download">Download free</span></a>
+          <a class="button ghost" href="#setup" data-t="hero.setup">See how to set it up</a>
+        </div>
+        <ul class="facts">
+          <li><svg aria-hidden="true"><use href="#i-lock"/></svg><span data-t="hero.f1">Can't be switched off alone</span></li>
+          <li><svg aria-hidden="true"><use href="#i-eye-off"/></svg><span data-t="hero.f2">Your history stays on your device</span></li>
+          <li><svg aria-hidden="true"><use href="#i-globe"/></svg><span data-t="hero.f3">Arabic and English</span></li>
+        </ul>
+      </div>
+      <div class="devices" aria-hidden="true">
+        <div class="laptop">
+          <div class="lid"><img data-img="desktop" src="images/desktop-en.png" alt="" width="1085" height="575"></div>
+          <div class="base"></div>
+        </div>
+        <div class="phone"><img data-img="a3" src="images/android-en-3-on.png" alt="" width="540" height="1200"></div>
+      </div>
+    </section>
+  </div>
 
   <main>
-    <section class="hero">
-      <h1 data-t="hero.title">Keep adult content off every device.<br>Locked by someone you trust.</h1>
-      <p data-t="hero.text">Steadfast blocks adult sites and images on your laptop, phone and tablet. Turning it off or removing it needs a code that only your partner knows, and your partner is told if anything changes.</p>
-      <div class="actions">
-        <a class="button primary" href="#download" data-t="hero.download">Download</a>
-        <a class="button" href="#setup" data-t="hero.setup">How to set it up</a>
+    <section class="platforms" aria-labelledby="platforms-title">
+      <h2 id="platforms-title" class="visually-hidden" data-t="platforms.title">Works on</h2>
+      <ul class="wrap">
+        <li><svg aria-hidden="true"><use href="#i-laptop"/></svg><span data-t="p.windows">Windows</span></li>
+        <li><svg aria-hidden="true"><use href="#i-monitor"/></svg><span data-t="p.mac">Mac</span></li>
+        <li><svg aria-hidden="true"><use href="#i-terminal"/></svg><span data-t="p.linux">Linux</span></li>
+        <li><svg aria-hidden="true"><use href="#i-phone"/></svg><span data-t="p.android">Android phones</span></li>
+        <li><svg aria-hidden="true"><use href="#i-tablet"/></svg><span data-t="p.tablet">Tablets, iPhone, iPad</span></li>
+        <li><svg aria-hidden="true"><use href="#i-browser"/></svg><span data-t="p.browsers">Chrome, Edge, Firefox</span></li>
+      </ul>
+    </section>
+
+    <section class="band" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="how-title" data-t="how.title">Built for the weak moment</h2>
+          <p class="lead" data-t="how.text">Willpower is lowest late at night, alone, with a phone in your hand. Steadfast makes sure that's not when the decision gets made.</p>
+        </div>
+        <div class="grid three">
+          <article class="card">
+            <span class="icon"><svg aria-hidden="true"><use href="#i-shield"/></svg></span>
+            <h3 data-t="how.1">It blocks, everywhere</h3>
+            <p data-t="how.1.text">A family filter on every network, mobile data included. Safe search is forced, private windows are off, and VPNs and other ways around it are closed.</p>
+          </article>
+          <article class="card">
+            <span class="icon"><svg aria-hidden="true"><use href="#i-key"/></svg></span>
+            <h3 data-t="how.2">Your partner holds the key</h3>
+            <p data-t="how.2.text">Someone you trust types a code you don't know. Turning protection off, loosening it or uninstalling needs that code, or their approval from their own phone.</p>
+          </article>
+          <article class="card">
+            <span class="icon"><svg aria-hidden="true"><use href="#i-bell"/></svg></span>
+            <h3 data-t="how.3">Nothing changes in silence</h3>
+            <p data-t="how.3.text">Your partner is told if protection is turned off, something goes around it, or a device goes quiet. They never see what you browse.</p>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section id="download">
-      <h2 data-t="download.title">Download</h2>
-      <p class="muted" data-t="download.note">Test versions, free. Windows and Android show a warning once, because the apps aren't signed with a paid certificate yet.</p>
-      <div class="grid">
-        <article class="card">
-          <h3 data-t="dl.windows">Windows laptop or PC</h3>
-          <p data-t="dl.windows.text">Family filter on every network, browsers locked, runs in the background, can't be uninstalled without the lock.</p>
-          <a class="button primary" data-file="Steadfast-Setup-windows.exe" data-t="dl.get">Download</a>
-        </article>
-        <article class="card">
-          <h3 data-t="dl.android">Android phone or tablet</h3>
-          <p data-t="dl.android.text">Android 10 or newer. Locks the family filter on Wi-Fi and mobile data; uninstalling and turning off need your partner.</p>
-          <a class="button primary" data-file="Steadfast-android.apk" data-t="dl.get">Download</a>
-        </article>
-        <article class="card">
-          <h3 data-t="dl.mac">Mac</h3>
-          <p data-t="dl.mac.text">Macs with Apple silicon (M1 or newer).</p>
-          <a class="button" data-file="Steadfast-mac.dmg" data-t="dl.get">Download</a>
-        </article>
-        <article class="card">
-          <h3 data-t="dl.linux">Linux</h3>
-          <p data-t="dl.linux.text">AppImage, or a .deb package for Ubuntu and Debian.</p>
-          <div class="row"><a class="button" data-file="Steadfast-linux.AppImage">AppImage</a> <a class="button" data-file="Steadfast-linux.deb">.deb</a></div>
-        </article>
-        <article class="card">
-          <h3 data-t="dl.ios">iPhone or iPad</h3>
-          <p data-t="dl.ios.text">No app to install: your partner makes a lock profile in the partner app, and removing it needs their password.</p>
-          <a class="button" data-doc="docs/LOCKDOWN.md#iphone-and-ipad" data-t="dl.how">How</a>
-        </article>
-        <article class="card">
-          <h3 data-t="dl.ext">Browser extension</h3>
-          <p data-t="dl.ext.text">Hides explicit images inside allowed sites, forces safe search. Chrome, Edge, Brave, Opera, Firefox.</p>
-          <div class="row"><a class="button" data-file="Steadfast-extension-chrome.zip">Chrome</a> <a class="button" data-file="Steadfast-extension-firefox.zip">Firefox</a></div>
-        </article>
+    <section class="band closes" aria-labelledby="closes-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="closes-title" data-t="closes.title">The ways around it, closed</h2>
+          <p class="lead" data-t="closes.text">Most blockers stop at a list of sites. Steadfast also shuts the doors people actually use to get past them.</p>
+        </div>
+        <ul class="checks">
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-t="c.1"><b>Changing the DNS.</b> Private DNS on Android and the network settings on a laptop are locked to the family filter.</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-t="c.2"><b>Encrypted DNS in the browser.</b> Turned off in Chrome, Edge and Firefox, so the browser can't skip the filter.</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-t="c.3"><b>VPN and proxy apps.</b> Blocked from starting and hidden on Android; proxies are switched off in Chrome.</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-t="c.4"><b>Private windows.</b> Incognito and private browsing are turned off.</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-t="c.5"><b>Search and YouTube.</b> Safe search on Google and Bing, and YouTube's restricted mode, are forced on.</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-t="c.6"><b>Another browser.</b> Other browsers can be hidden on Android, and locked with the same rules on a laptop.</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-t="c.7"><b>Uninstalling and erasing.</b> On Android, uninstalling, safe mode and resetting from Settings are blocked.</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-t="c.8"><b>New users and profiles.</b> A guest, a new user, a work profile or a cloned app can't be added to get around it.</span></li>
+        </ul>
+        <div class="figures">
+          <div><strong data-t="f.1">5</strong><span data-t="f.1.text">wrong codes, and the app waits 15 minutes before the next try</span></div>
+          <div><strong data-t="f.2">2 min</strong><span data-t="f.2.text">for a laptop to put back anything that was changed</span></div>
+          <div><strong data-t="f.3">24 h</strong><span data-t="f.3.text">of silence from a device, and your partner is told (they can set 2 hours to 7 days)</span></div>
+          <div><strong data-t="f.4">5</strong><span data-t="f.4.text">partners can watch over one device</span></div>
+        </div>
       </div>
     </section>
 
-    <section>
-      <h2 data-t="how.title">How it works</h2>
-      <div class="grid three">
-        <article class="card">
-          <h3 data-t="how.1">It blocks</h3>
-          <p data-t="how.1.text">A family filter on every network, including mobile data. Safe search forced, private windows off, VPNs and other ways around it closed.</p>
-        </article>
-        <article class="card">
-          <h3 data-t="how.2">Your partner holds the key</h3>
-          <p data-t="how.2.text">Someone you trust types a code you don't know. Turning protection off, loosening it or uninstalling the app needs that code, or their approval from their own phone.</p>
-        </article>
-        <article class="card">
-          <h3 data-t="how.3">Nothing changes in silence</h3>
-          <p data-t="how.3.text">Your partner is alerted if protection is turned off, something goes around it, or a device goes quiet. They never see what you browse.</p>
-        </article>
+    <section id="download" class="band download" aria-labelledby="download-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="download-title" data-t="download.title">Download</h2>
+          <p class="lead" data-t="download.text">Free test versions for every device. Start with the one you use most.</p>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <span class="icon"><svg aria-hidden="true"><use href="#i-laptop"/></svg></span>
+            <h3 data-t="dl.windows">Windows laptop or PC</h3>
+            <p data-t="dl.windows.text">Family filter on every network, browsers locked, runs in the background, can't be uninstalled without the lock.</p>
+            <div class="buttons"><a class="button primary" data-file="Steadfast-Setup-windows.exe"><svg aria-hidden="true"><use href="#i-download"/></svg><span data-t="dl.get">Download</span></a></div>
+          </article>
+          <article class="card">
+            <span class="icon"><svg aria-hidden="true"><use href="#i-phone"/></svg></span>
+            <h3 data-t="dl.android">Android phone or tablet</h3>
+            <p data-t="dl.android.text">Android 10 or newer. Locks the family filter on Wi-Fi and mobile data; uninstalling and turning off need your partner.</p>
+            <div class="buttons"><a class="button primary" data-file="Steadfast-android.apk"><svg aria-hidden="true"><use href="#i-download"/></svg><span data-t="dl.get">Download</span></a></div>
+          </article>
+          <article class="card">
+            <span class="icon"><svg aria-hidden="true"><use href="#i-monitor"/></svg></span>
+            <h3 data-t="dl.mac">Mac</h3>
+            <p data-t="dl.mac.text">Macs with Apple silicon (M1 or newer).</p>
+            <div class="buttons"><a class="button" data-file="Steadfast-mac.dmg"><svg aria-hidden="true"><use href="#i-download"/></svg><span data-t="dl.get">Download</span></a></div>
+          </article>
+          <article class="card">
+            <span class="icon"><svg aria-hidden="true"><use href="#i-terminal"/></svg></span>
+            <h3 data-t="dl.linux">Linux</h3>
+            <p data-t="dl.linux.text">AppImage, or a .deb package for Ubuntu and Debian.</p>
+            <div class="buttons"><a class="button" data-file="Steadfast-linux.AppImage">AppImage</a><a class="button" data-file="Steadfast-linux.deb">.deb</a></div>
+          </article>
+          <article class="card">
+            <span class="icon"><svg aria-hidden="true"><use href="#i-tablet"/></svg></span>
+            <h3 data-t="dl.ios">iPhone or iPad</h3>
+            <p data-t="dl.ios.text">No app to install: your partner makes a lock profile in the partner app, and removing it needs their password.</p>
+            <div class="buttons"><a class="button" data-doc="docs/LOCKDOWN.md#iphone-and-ipad" data-t="dl.how">How it works</a></div>
+          </article>
+          <article class="card">
+            <span class="icon"><svg aria-hidden="true"><use href="#i-browser"/></svg></span>
+            <h3 data-t="dl.ext">Browser extension</h3>
+            <p data-t="dl.ext.text">Hides explicit images inside allowed sites and forces safe search. Chrome, Edge, Brave, Opera, Firefox.</p>
+            <div class="buttons"><a class="button" data-file="Steadfast-extension-chrome.zip">Chrome</a><a class="button" data-file="Steadfast-extension-firefox.zip">Firefox</a></div>
+          </article>
+        </div>
+        <p class="note"><svg aria-hidden="true"><use href="#i-info"/></svg><span data-t="download.note">Windows and Android show a warning once, because these test versions aren't signed with a paid certificate yet. On Windows choose "More info", then "Run anyway"; on Android allow the install.</span></p>
       </div>
     </section>
 
-    <section id="setup">
-      <h2 data-t="setup.title">Set it up</h2>
-      <p class="muted" data-t="setup.text">About 30 minutes for a laptop, a phone and a tablet. Your partner needs to be with you to type their code.</p>
+    <section id="setup" class="band tint" aria-labelledby="setup-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="setup-title" data-t="setup.title">Set it up together</h2>
+          <p class="lead" data-t="setup.text">Sit down with your partner for about 30 minutes. You'll do the laptop, the phone and the tablet in one go, and they type their code on each.</p>
+        </div>
 
-      <h3 data-t="setup.laptop">Laptop</h3>
-      <figure class="shot wide">
-        <img data-img="desktop" src="images/desktop-en.png" alt="The laptop app" loading="lazy">
-      </figure>
-      <ol>
-        <li data-t="setup.laptop.1">Install the app and click <b>Turn on protection</b>, then <b>Turn on background protection</b>.</li>
-        <li data-t="setup.laptop.2">Under <b>Lock</b>, choose <b>Accountability partner</b>. Your partner types their code.</li>
-        <li data-t="setup.laptop.3">Use a normal (standard) account every day, and let your partner keep the administrator password.</li>
-      </ol>
+        <div class="setup-row">
+          <div class="media">
+            <div class="laptop">
+              <div class="lid"><img data-img="desktop" src="images/desktop-en.png" alt="The Steadfast app on a laptop" data-alt="alt.desktop" width="1085" height="575" loading="lazy"></div>
+              <div class="base"></div>
+            </div>
+          </div>
+          <div>
+            <h3 data-t="setup.laptop">On the laptop</h3>
+            <p class="time"><svg aria-hidden="true"><use href="#i-clock"/></svg><span data-t="setup.laptop.time">About 10 minutes</span></p>
+            <ol class="steps">
+              <li data-t="setup.laptop.1">Install the app and click <b>Turn on protection</b>, then <b>Turn on background protection</b>.</li>
+              <li data-t="setup.laptop.2">Under <b>Lock</b>, choose <b>Accountability partner</b>. Your partner types their code.</li>
+              <li data-t="setup.laptop.3">Use a normal (standard) account every day, and let your partner keep the administrator password.</li>
+            </ol>
+          </div>
+        </div>
 
-      <h3 data-t="setup.phone">Android phone and tablet</h3>
-      <div class="shots">
-        <figure class="shot"><img data-img="a0" src="images/android-en-0-setup.png" alt="" loading="lazy"><figcaption data-t="setup.phone.c1">1. Install, then one command from a computer.</figcaption></figure>
-        <figure class="shot"><img data-img="a2" src="images/android-en-2-ready.png" alt="" loading="lazy"><figcaption data-t="setup.phone.c2">2. Your partner types their code.</figcaption></figure>
-        <figure class="shot"><img data-img="a3" src="images/android-en-3-on.png" alt="" loading="lazy"><figcaption data-t="setup.phone.c3">3. Protection is on and locked.</figcaption></figure>
+        <div class="setup-row flip">
+          <div class="media">
+            <div class="phones">
+              <figure><div class="phone"><img data-img="a0" src="images/android-en-0-setup.png" alt="" width="540" height="1200" loading="lazy"></div><figcaption data-t="setup.phone.c1">Make it the phone's owner</figcaption></figure>
+              <figure><div class="phone"><img data-img="a2" src="images/android-en-2-ready.png" alt="" width="540" height="1200" loading="lazy"></div><figcaption data-t="setup.phone.c2">Your partner's code</figcaption></figure>
+              <figure><div class="phone"><img data-img="a3" src="images/android-en-3-on.png" alt="" width="540" height="1200" loading="lazy"></div><figcaption data-t="setup.phone.c3">On and locked</figcaption></figure>
+            </div>
+          </div>
+          <div>
+            <h3 data-t="setup.phone">On an Android phone or tablet</h3>
+            <p class="time"><svg aria-hidden="true"><use href="#i-clock"/></svg><span data-t="setup.phone.time">About 10 minutes each, with a computer nearby</span></p>
+            <ol class="steps">
+              <li data-t="setup.phone.1">Install Chrome and the Steadfast app.</li>
+              <li data-t="setup.phone.2">Remove your accounts for a few minutes, turn on USB debugging, and run one command from a computer. This makes Steadfast the phone's "device owner", so it can't be uninstalled.</li>
+              <li data-t="setup.phone.3">Your partner types their code, and you tap <b>Turn protection on</b>. Then add your accounts back.</li>
+            </ol>
+            <div class="buttons"><a class="button primary" data-doc="docs/SETUP.md" data-t="setup.full">Full guide with pictures</a></div>
+          </div>
+        </div>
       </div>
-      <ol>
-        <li data-t="setup.phone.1">Install Chrome and the Steadfast app.</li>
-        <li data-t="setup.phone.2">Remove your accounts for a few minutes, turn on USB debugging, and run one command from a computer. This makes Steadfast the phone's "device owner", so it can't be uninstalled.</li>
-        <li data-t="setup.phone.3">Your partner types their code, and you tap <b>Turn protection on</b>. Add your accounts back.</li>
-      </ol>
-      <p><a class="button" data-doc="docs/SETUP.md" data-t="setup.full">Full step-by-step guide</a></p>
     </section>
 
-    <section class="honest">
-      <h2 data-t="honest.title">The honest part</h2>
-      <p data-t="honest.text">No app can be impossible to remove by the person who owns the device: anyone can erase a phone or a computer and start again. Steadfast makes that slow, needs your partner for everything else, and tells your partner when a device goes quiet. Used together with someone you trust, it closes the doors that matter in a weak moment.</p>
+    <section id="partner" class="band" aria-labelledby="partner-title">
+      <div class="wrap partner-grid">
+        <div>
+          <h2 id="partner-title" data-t="partner.title">For the person who holds the key</h2>
+          <p class="lead" data-t="partner.text">Being someone's partner takes a minute a week. A free web app on your phone shows each device and asks you when something needs you.</p>
+          <ul class="points">
+            <li><span class="icon"><svg aria-hidden="true"><use href="#i-bell"/></svg></span><div><b data-t="partner.1">Alerts that matter</b><span data-t="partner.1.text">Protection turned off, something going around it, or a device gone quiet.</span></div></li>
+            <li><span class="icon"><svg aria-hidden="true"><use href="#i-key"/></svg></span><div><b data-t="partner.2">Approve from your phone</b><span data-t="partner.2.text">They ask, with a reason. You allow it for a short time, or say not now. Each answer is signed on your phone.</span></div></li>
+            <li><span class="icon"><svg aria-hidden="true"><use href="#i-eye-off"/></svg></span><div><b data-t="partner.3">Support, not surveillance</b><span data-t="partner.3.text">You see whether protection is on and the day count. Never the sites, the searches or the screen.</span></div></li>
+          </ul>
+        </div>
+        <div class="phone"><img data-img="partner" src="images/partner-en.png" alt="The partner app asking to approve a request" data-alt="alt.partner" width="541" height="780" loading="lazy"></div>
+      </div>
+    </section>
+
+    <section id="questions" class="band tint" aria-labelledby="questions-title">
+      <div class="wrap">
+        <div class="section-head"><h2 id="questions-title" data-t="q.title">Questions</h2></div>
+        <div class="faq">
+          <details>
+            <summary><span data-t="q.1">Can it ever be removed?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p data-t="q.1.text">Honestly, yes: no app can be impossible to remove by the person who owns the device, because anyone can erase a phone or a computer and start again. Steadfast makes that slow, needs your partner for everything else, and tells your partner when a device goes quiet. In a weak moment, that's what matters.</p>
+          </details>
+          <details>
+            <summary><span data-t="q.2">Will my partner see what I browse?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p data-t="q.2.text">No. Your browsing history never leaves your device. Your partner only sees whether protection is on, when each device last checked in, and the requests you send them.</p>
+          </details>
+          <details>
+            <summary><span data-t="q.3">What if I really need to turn it off?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p data-t="q.3.text">Ask from the app and give a reason. Your partner gets the request on their phone and can allow it for a short time; protection comes back on by itself afterwards. Or they can type their code on your device.</p>
+          </details>
+          <details>
+            <summary><span data-t="q.4">Who should be my partner?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p data-t="q.4.text">Someone you trust and talk to: a friend, a brother or sister, a mentor, your husband or wife. They don't need to be technical. You can have up to five.</p>
+          </details>
+          <details>
+            <summary><span data-t="q.5">Does it cost anything?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p data-t="q.5.text">The test versions on this page are free. The code is open, so anyone can check what it does.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="band cta" aria-labelledby="cta-title">
+      <div class="sun" aria-hidden="true"></div>
+      <div class="wrap">
+        <h2 id="cta-title" data-t="cta.title">Every day is a new start</h2>
+        <p data-t="cta.text">Set it up tonight with someone you trust, and let tomorrow be day one.</p>
+        <div class="buttons"><a class="button dawn" href="#download"><svg aria-hidden="true"><use href="#i-download"/></svg><span data-t="cta.button">Download Steadfast</span></a></div>
+      </div>
     </section>
   </main>
 
   <footer>
-    <a data-repo data-t="footer.source">Source code on GitHub</a>
-    <span data-t="footer.private">Private by design: no browsing history leaves your device.</span>
+    <div class="wrap">
+      <a class="brand" href="#"><img src="images/icon.png" alt="" width="26" height="26"><span data-t="name">Steadfast</span></a>
+      <span data-t="footer.private">Private by design: no browsing history leaves your device.</span>
+      <a class="end" data-repo data-t="footer.source">Source code on GitHub</a>
+    </div>
   </footer>
 
   <script src="config.js"></script>
