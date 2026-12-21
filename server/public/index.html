@@ -95,6 +95,48 @@
         <button id="delete-account" type="button" class="danger" data-t="settings.delete"></button>
       </section>
     </section>
+
+    <section id="lock" class="card">
+      <h2 data-t="lock.title"></h2>
+      <p data-t="lock.text"></p>
+      <form id="lock-form">
+        <label><span data-t="lock.kind"></span>
+          <select id="lock-kind">
+            <option value="iphone"></option>
+            <option value="supervised"></option>
+            <option value="mac"></option>
+          </select>
+        </label>
+        <p id="lock-kind-help" class="muted small"></p>
+        <label><span data-t="lock.dns"></span>
+          <select id="lock-dns">
+            <option value="cleanbrowsing-family">CleanBrowsing Family</option>
+            <option value="cloudflare-family">Cloudflare for Families</option>
+          </select>
+        </label>
+        <label><span data-t="lock.label"></span>
+          <input id="lock-label" maxlength="60" autocomplete="off">
+        </label>
+        <label><span data-t="lock.password"></span>
+          <span class="row">
+            <input id="lock-password" class="grow" dir="ltr" minlength="8" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+            <button id="lock-generate" type="button" data-t="lock.generate"></button>
+          </span>
+        </label>
+        <p class="muted small" data-t="lock.passwordHelp"></p>
+        <button type="submit" class="primary" data-t="lock.create"></button>
+      </form>
+      <div id="lock-done" hidden>
+        <p class="ok" data-t="lock.ready"></p>
+        <div class="row">
+          <button id="lock-share" type="button" class="primary" data-t="lock.share" hidden></button>
+          <a id="lock-download" class="button" href="#" data-t="lock.download"></a>
+        </div>
+        <h3 data-t="lock.stepsTitle"></h3>
+        <ol id="lock-steps" class="steps"></ol>
+        <p class="muted small" data-t="lock.fileWarning"></p>
+      </div>
+    </section>
   </main>
 
   <template id="device-template">

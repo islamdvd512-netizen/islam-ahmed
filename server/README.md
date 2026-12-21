@@ -32,6 +32,18 @@ A new partner only sees alerts from after they joined.
 - **Going quiet is an alert too.** If a device stops checking in (switched off, app removed, internet blocked), each partner is told after the time they choose (2 hours to a week; 24 hours by default), and told again when it's back.
 - The web app has a strict Content-Security-Policy (no inline code), no third-party scripts, fonts or trackers.
 
+## Locking iPhones, iPads and Macs
+
+The partner app also makes an Apple settings profile (`public/profile.js`). It is built in the partner's browser, so the removal password never reaches the server.
+
+| Device | What the profile does |
+|---|---|
+| iPhone or iPad | Encrypted family DNS on Wi-Fi and mobile data, explicit content off. Removing the profile needs the partner's password. The steps shown also set up Screen Time with a passcode only the partner knows (adult websites limited, no passcode, account or app-deletion changes). |
+| Supervised iPhone or iPad | All of the above, plus: the profile can't be removed at all, DNS can't be turned off, Apple's adult-website filter, and no erasing from Settings, no VPN apps, no other profiles. The device has to be supervised once with Apple Configurator (this erases it). |
+| Mac | Encrypted family DNS for every app, which can't be turned off, removable only with the partner's password. The everyday account should be a standard user. |
+
+The `.mobileconfig` file holds the password in readable form (profiles can only be encrypted by an MDM server), so the partner installs it on the device themselves and deletes the file. Profiles are unsigned, so devices show them as "Unverified"; that doesn't change what they do.
+
 ## Run it
 
 Node 22.13 or newer (it uses the built-in `node:sqlite`).

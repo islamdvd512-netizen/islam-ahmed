@@ -1,6 +1,8 @@
 // Steadfast partner app. No framework; everything runs in this browser.
 // The partner's signing key is made here and its private half can't be read out, even by this page.
 
+import { buildProfile, MIN_PASSWORD, profileFileName, randomPassword } from './profile.js';
+
 const I18N = window.SteadfastI18n;
 const $ = (id) => document.getElementById(id);
 const TOKEN_KEY = 'steadfast.partnerToken';
@@ -136,6 +138,61 @@ function applyLanguage() {
   document.title = t('title');
   $('lang').value = lang;
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
+  for (const option of $('lock-kind').options) option.textContent = t(`lock.kind.${option.value}`);
+  renderLockHelp();
+}
+
+// ---------- Apple lock profile (made here; the password never leaves this browser) ----------
+
+let lockUrl = null;
+let lockFile = null;
+
+function renderLockHelp() {
+  const kind = $('lock-kind').value;
+  $('lock-kind-help').textContent = t(`lock.help.${kind}`);
+  if (!$('lock-done').hidden) {
+    $('lock-steps').replaceChildren(
+      ...t(`lock.steps.${kind}`).split('\n').map((line) => {
+        const li = document.createElement('li');
+        li.textContent = line;
+        return li;
+      }),
+    );
+  }
+}
+
+function resetLock() {
+  $('lock-done').hidden = true;
+  if (lockUrl) URL.revokeObjectURL(lockUrl);
+  lockUrl = null;
+  lockFile = null;
+}
+
+function createLock(event) {
+  event.preventDefault();
+  const password = $('lock-password').value;
+  if (password.length < MIN_PASSWORD) {
+    show(t('lock.shortPassword'), true);
+    return;
+  }
+  resetLock();
+  const kind = $('lock-kind').value;
+  const xml = buildProfile({ kind, dns: $('lock-dns').value, password, label: $('lock-label').value });
+  const name = profileFileName(kind);
+  const blob = new Blob([xml], { type: 'application/x-apple-aspen-config' });
+  lockUrl = URL.createObjectURL(blob);
+  const link = $('lock-download');
+  link.href = lockUrl;
+  link.download = name;
+  try {
+    lockFile = new File([blob], name, { type: blob.type });
+    $('lock-share').hidden = !(navigator.canShare && navigator.canShare({ files: [lockFile] }));
+  } catch {
+    $('lock-share').hidden = true;
+  }
+  $('lock-done').hidden = false;
+  renderLockHelp();
+  $('lock-done').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 function ago(iso) {
@@ -426,6 +483,20 @@ function wire() {
     render();
   });
   $('join-form').addEventListener('submit', join);
+  $('lock-form').addEventListener('submit', createLock);
+  $('lock-kind').addEventListener('change', () => {
+    resetLock();
+    renderLockHelp();
+  });
+  for (const id of ['lock-dns', 'lock-password', 'lock-label']) $(id).addEventListener('input', resetLock);
+  $('lock-generate').addEventListener('click', () => {
+    $('lock-password').value = randomPassword();
+    $('lock-password').type = 'text';
+    resetLock();
+  });
+  $('lock-share').addEventListener('click', () => {
+    if (lockFile) navigator.share({ files: [lockFile], title: t('lock.title') }).catch(() => {});
+  });
   $('refresh').addEventListener('click', refresh);
   $('add-device').addEventListener('click', () => {
     $('join').dataset.open = '1';

@@ -61,6 +61,20 @@ async function api(method, path, token, body) {
         return keys.privateKey.extractable;
       });
       console.log(lang, 'private key extractable:', keyExtractable);
+      // Apple lock profile: made in the browser, downloaded as a .mobileconfig with the password inside.
+      await page.selectOption('#lock-kind', 'supervised');
+      const help = await page.textContent('#lock-kind-help');
+      await page.click('#lock-generate');
+      const password = await page.inputValue('#lock-password');
+      await page.click('#lock-form button[type=submit]');
+      await page.waitForSelector('#lock-done:not([hidden])');
+      const steps = await page.$$eval('#lock-steps li', (items) => items.length);
+      const [download] = await Promise.all([page.waitForEvent('download'), page.click('#lock-download')]);
+      const xml = require('fs').readFileSync(await download.path(), 'utf8');
+      const profileOk = download.suggestedFilename() === 'steadfast-lock-supervised.mobileconfig' && xml.includes(`<string>${password}</string>`) && xml.includes('com.apple.webcontent-filter') && password.length === 14 && steps >= 3 && help.length > 20;
+      console.log(lang, 'lock profile:', download.suggestedFilename(), 'steps', steps, 'ok', profileOk);
+      if (!profileOk) throw new Error('lock profile check failed');
+      await page.locator('#lock').screenshot({ path: `${out}/partner-${lang}-4-lock.png` });
       await ctx.close();
     }
     await browser.close();
@@ -71,5 +85,5 @@ async function api(method, path, token, body) {
     console.log('ERRORS:\n' + errors.join('\n'));
     process.exit(1);
   }
-  console.log('Partner app checks passed: join, live status, signed approval verified with the saved key, key not extractable, English and Arabic.');
+  console.log('Partner app checks passed: join, live status, signed approval verified with the saved key, key not extractable, Apple lock profile, English and Arabic.');
 })();
