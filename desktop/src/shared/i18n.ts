@@ -143,9 +143,9 @@ const en = {
   'devices.router': 'Home Wi-Fi router',
   'devices.routerSteps': 'Open your router page (often `192.168.1.1`, printed on the router).\nSet DNS to `185.228.168.168` and `185.228.169.168`.\nLet your trusted person change the router password.',
   'devices.android': 'Android phone or tablet',
-  'devices.androidSteps': 'Settings → search "Private DNS" → hostname `family-filter-dns.cleanbrowsing.org`.\nInstall Google Family Link with your trusted person as parent: it locks that setting and blocks VPN apps.',
+  'devices.androidSteps': 'Strongest: install Steadfast for Android and make it device owner (one command from a computer). It locks the family DNS on Wi-Fi and mobile data, blocks VPNs, and can\'t be uninstalled or turned off without your trusted person.\nQuick, but easy to undo: Settings → search "Private DNS" → hostname `family-filter-dns.cleanbrowsing.org`.',
   'devices.ios': 'iPhone or iPad',
-  'devices.iosSteps': "Settings → Screen Time → Content & Privacy → Web Content → Limit Adult Websites.\nSet Deleting Apps and Installing Apps to Don't Allow.\nYour trusted person types the Screen Time passcode.",
+  'devices.iosSteps': "In the partner app, your trusted person makes a lock profile: family DNS on, explicit content off, and removing it needs their password.\nSettings → Screen Time → Content & Privacy → Web Content → Limit Adult Websites.\nSet Deleting Apps and Account Changes to Don't Allow. Your trusted person types the Screen Time passcode.",
   'devices.mobile': 'Mobile data and social apps',
   'devices.mobileSteps': "The router can't protect mobile data: the phone settings above do.\nIn X, Reddit and Telegram, turn off sensitive content, or delete the apps.\nNever install VPN apps. They undo every filter.",
 
@@ -389,9 +389,9 @@ const ar: Record<Key, Entry> = {
   'devices.router': 'راوتر الواي فاي في البيت',
   'devices.routerSteps': 'افتح صفحة الراوتر (غالبًا `192.168.1.1`، وهي مكتوبة على الراوتر).\nاجعل الـDNS هو `185.228.168.168` و`185.228.169.168`.\nدع الشخص الذي تثق به يغيّر كلمة مرور الراوتر.',
   'devices.android': 'هاتف أو تابلت أندرويد',
-  'devices.androidSteps': 'الإعدادات ← ابحث عن "DNS الخاص" (Private DNS) ← اسم المضيف `family-filter-dns.cleanbrowsing.org`.\nثبّت Google Family Link واجعل الشخص الذي تثق به وليّ الأمر: سيقفل هذا الإعداد ويمنع تطبيقات VPN.',
+  'devices.androidSteps': 'الأقوى: ثبّت ثبات لأندرويد واجعله «مالك الجهاز» (أمر واحد من كمبيوتر). يقفل DNS العائلة على الواي فاي وباقة البيانات، ويمنع VPN، ولا يمكن إلغاء تثبيته أو إيقافه بدون الشخص الذي تثق به.\nسريع لكن سهل التراجع عنه: الإعدادات ← ابحث عن "DNS الخاص" (Private DNS) ← اسم المضيف `family-filter-dns.cleanbrowsing.org`.',
   'devices.ios': 'آيفون أو آيباد',
-  'devices.iosSteps': 'الإعدادات ← مدة استخدام الجهاز ← قيود المحتوى والخصوصية ← محتوى الويب ← تقييد مواقع البالغين.\nاجعل حذف التطبيقات وتثبيتها "عدم السماح".\nدع الشخص الذي تثق به يكتب رمز مدة استخدام الجهاز.',
+  'devices.iosSteps': 'من تطبيق الشريك، يصنع الشخص الذي تثق به ملف قفل: DNS العائلة يعمل، والمحتوى الصريح ممنوع، وإزالته تحتاج كلمة مروره.\nالإعدادات ← مدة استخدام الجهاز ← قيود المحتوى والخصوصية ← محتوى الويب ← تقييد مواقع البالغين.\nاجعل حذف التطبيقات وتغيير الحسابات "عدم السماح". دع الشخص الذي تثق به يكتب رمز مدة استخدام الجهاز.',
   'devices.mobile': 'باقة الإنترنت وتطبيقات التواصل',
   'devices.mobileSteps': 'الراوتر لا يحمي باقة بيانات الهاتف، أما إعدادات الهاتف أعلاه فتحميها.\nفي X وReddit وTelegram أوقف المحتوى الحساس، أو احذف التطبيقات.\nلا تثبّت تطبيقات VPN أبدًا، فهي تُبطل كل فلتر.',
 

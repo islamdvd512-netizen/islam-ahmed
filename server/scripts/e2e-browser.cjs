@@ -9,6 +9,12 @@ const out = process.env.SCREENSHOT_DIR || require('os').tmpdir();
 const base = 'http://127.0.0.1:8899';
 const root = require('path').resolve(__dirname, '..');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Screenshots are for people to look at, not checks: retry once, then only warn (Chromium sometimes can't capture).
+async function shot(target, options) {
+  for (let i = 0; i < 2; i++) {
+    try { await target.screenshot(options); return; } catch (e) { if (i === 1) console.warn(`screenshot skipped (${options.path}): ${e.message}`); else await sleep(500); }
+  }
+}
 async function api(method, path, token, body) {
   const r = await fetch(base + path, { method, headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body ? JSON.stringify(body) : undefined });
   const j = await r.json(); if (!r.ok) throw new Error(`${path}: ${j.message}`); return j;
@@ -31,7 +37,7 @@ async function api(method, path, token, body) {
       page.on('pageerror', (e) => errors.push(`${lang}: ${e.message}`));
       const code = lang === 'en' ? invite.code : (await api('POST', '/v1/device/invites', dev.token)).code;
       await page.goto(`${invite.link.replace(invite.code, code)}`);
-      await page.screenshot({ path: `${out}/partner-${lang}-1-join.png` });
+      await shot(page, { path: `${out}/partner-${lang}-1-join.png` });
       if ((await page.inputValue('#join-code')) !== code) throw new Error('code not filled from link');
       await page.fill('#join-name', lang === 'en' ? 'Omar' : 'سارة');
       await page.click('#join-form button[type=submit]');
@@ -43,7 +49,7 @@ async function api(method, path, token, body) {
       const req = await api('POST', '/v1/device/requests', dev.token, { action: 'disable', reason: lang === 'en' ? 'Installing a driver' : 'تثبيت تعريف' });
       await page.click('#refresh');
       await page.waitForSelector('.request .approve');
-      await page.screenshot({ path: `${out}/partner-${lang}-2-request.png`, fullPage: true });
+      await shot(page, { path: `${out}/partner-${lang}-2-request.png`, fullPage: true });
       await page.click('.request .approve');
       await page.waitForFunction(() => !document.querySelector('.request'), null, { timeout: 10000 });
       const polled = await api('GET', `/v1/device/requests/${req.id}`, dev.token);
@@ -54,7 +60,7 @@ async function api(method, path, token, body) {
       const ok = verify(null, Buffer.from(msg), key, Buffer.from(polled.approval.signature, 'base64url'));
       console.log(lang, 'approval status', polled.status, 'signed by', signer.name, 'signature valid on device side:', ok, 'fingerprint shown:', await page.textContent('#fingerprint'), '=', signer.fingerprint);
       if (!ok || polled.status !== 'approved') throw new Error('approval check failed');
-      await page.screenshot({ path: `${out}/partner-${lang}-3-dashboard.png`, fullPage: true });
+      await shot(page, { path: `${out}/partner-${lang}-3-dashboard.png`, fullPage: true });
       const keyExtractable = await page.evaluate(async () => {
         const db = await new Promise((res) => { const r = indexedDB.open('steadfast', 1); r.onsuccess = () => res(r.result); });
         const keys = await new Promise((res) => { const g = db.transaction('keys').objectStore('keys').get('partner'); g.onsuccess = () => res(g.result); });
@@ -74,7 +80,7 @@ async function api(method, path, token, body) {
       const profileOk = download.suggestedFilename() === 'steadfast-lock-supervised.mobileconfig' && xml.includes(`<string>${password}</string>`) && xml.includes('com.apple.webcontent-filter') && password.length === 14 && steps >= 3 && help.length > 20;
       console.log(lang, 'lock profile:', download.suggestedFilename(), 'steps', steps, 'ok', profileOk);
       if (!profileOk) throw new Error('lock profile check failed');
-      await page.locator('#lock').screenshot({ path: `${out}/partner-${lang}-4-lock.png` });
+      await shot(page.locator('#lock'), { path: `${out}/partner-${lang}-4-lock.png` });
       await ctx.close();
     }
     await browser.close();
