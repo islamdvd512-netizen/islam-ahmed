@@ -45,6 +45,9 @@ class DeviceOwnerTest {
         assertFalse("no turning on without a partner's code", sync.turnOn())
 
         store.partnerCodeHash = PartnerCode.hash("TRUST-1234")
+        // Android keeps some rules of its own on any device with an owner (no work or clone profiles):
+        // turning off must return to exactly this.
+        val before = Policy.RESTRICTIONS.map { it.key }.filter { users.hasUserRestriction(it) }.toSet()
         assertTrue(sync.turnOn())
 
         // Everything that keeps the protection in place.
@@ -67,10 +70,10 @@ class DeviceOwnerTest {
         // The right one (spaces, dashes and case don't matter) lifts every rule.
         assertEquals(Sync.CodeResult.Right, sync.turnOffWithCode("trust 1234"))
         assertFalse(store.protectionOn)
-        // Android itself keeps "no work profile" on every device that has a device owner.
-        for (r in Policy.RESTRICTIONS.filter { it.key != UserManager.DISALLOW_ADD_MANAGED_PROFILE }) {
-            assertFalse("restriction ${r.key} lifted", users.hasUserRestriction(r.key))
-        }
+        val after = Policy.RESTRICTIONS.map { it.key }.filter { users.hasUserRestriction(it) }.toSet()
+        assertEquals("rules lifted", before, after)
+        assertFalse(users.hasUserRestriction(UserManager.DISALLOW_FACTORY_RESET))
+        assertFalse(users.hasUserRestriction(UserManager.DISALLOW_CONFIG_PRIVATE_DNS))
         assertFalse(dpm.isUninstallBlocked(admin, context.packageName))
         assertTrue(dpm.getApplicationRestrictions(admin, Policy.CHROME).isEmpty)
         assertEquals(DevicePolicyManager.PRIVATE_DNS_MODE_OPPORTUNISTIC, dpm.getGlobalPrivateDnsMode(admin))
