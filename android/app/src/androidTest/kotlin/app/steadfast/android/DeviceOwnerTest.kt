@@ -74,6 +74,18 @@ class DeviceOwnerTest {
     }
 
     @Test
+    fun ruleNamesAreAndroidsOwn() {
+        // Each name must be the value of a real UserManager.DISALLOW_* constant (a wrong name is silently ignored).
+        val android = UserManager::class.java.fields
+            .filter { it.name.startsWith("DISALLOW_") && it.type == String::class.java }
+            .map { it.get(null) as String }
+            .toSet()
+        for (r in Policy.RESTRICTIONS.filter { Build.VERSION.SDK_INT >= it.minSdk }) {
+            assertTrue("${r.key} is not an Android restriction", r.key in android)
+        }
+    }
+
+    @Test
     fun pausesAfterFiveWrongCodes() {
         store.protectionOn = false
         store.guesses = GuessLimiter.State()

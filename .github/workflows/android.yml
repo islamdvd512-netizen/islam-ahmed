@@ -44,7 +44,7 @@ jobs:
             adb shell am instrument -r -w app.steadfast.android.test/androidx.test.runner.AndroidJUnitRunner > instrument.txt 2>&1 || true
             cat instrument.txt
             adb logcat -d -v brief TestRunner:V AndroidRuntime:E Steadfast:V DevicePolicyManager:V ActivityManager:I adbd:V '*:S' | tail -n 300 || true
-            grep -q "OK (2 tests)" instrument.txt
+            grep -q "OK (3 tests)" instrument.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:

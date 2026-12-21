@@ -19,7 +19,7 @@ object Policy {
     val RESTRICTIONS: List<Restriction> = listOf(
         Restriction("no_factory_reset", 22, "Erasing the phone from Settings would remove everything."),
         Restriction("no_safe_boot", 23, "Safe mode starts the phone without this app."),
-        Restriction("no_config_private_dns", 29, "The family DNS can't be changed or turned off."),
+        Restriction("disallow_config_private_dns", 29, "The family DNS can't be changed or turned off."),
         Restriction("no_config_vpn", 21, "A VPN would go around the family DNS; this also stops VPN apps from starting."),
         Restriction("no_add_user", 21, "A new user or guest wouldn't be protected."),
         Restriction("no_add_managed_profile", 26, "A work profile wouldn't be protected."),
