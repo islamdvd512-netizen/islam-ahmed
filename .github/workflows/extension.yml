@@ -1,0 +1,45 @@
+name: extension
+
+on:
+  push:
+    paths: ['extension/**', '.github/workflows/extension.yml']
+  pull_request:
+    paths: ['extension/**', '.github/workflows/extension.yml']
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: extension
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Build and package for Chrome and Firefox
+        run: npm run package
+      - name: Firefox add-on lint (Mozilla's own checker)
+        if: matrix.os == 'ubuntu-latest'
+        run: npx --yes addons-linter@10.18.0 dist/firefox
+      - name: Real browser test (image filter, safe search, blocking, settings)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          npx playwright install --with-deps chromium
+          npm run build:test
+          npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: matrix.os == 'ubuntu-latest'
+        with:
+          name: extension-packages
+          path: |
+            extension/dist/*.zip

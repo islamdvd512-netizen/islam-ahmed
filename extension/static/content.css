@@ -1,0 +1,15 @@
+/* Images and videos stay blurred until Steadfast has checked them on this device. */
+html:not([data-sf-off]) img:not([data-sf="show"]),
+html:not([data-sf-off]) video:not([data-sf="show"]),
+html:not([data-sf-off]) image:not([data-sf="show"]),
+html:not([data-sf-off]) input[type="image"]:not([data-sf="show"]),
+html:not([data-sf-off]) [data-sf-bg="wait"] {
+  filter: blur(26px) !important;
+  transition: none !important;
+}
+html:not([data-sf-off]) [data-sf][data-sf="hide"],
+html:not([data-sf-off]) [data-sf][data-sf="hold"],
+html:not([data-sf-off]) [data-sf-bg][data-sf-bg="hide"] {
+  filter: blur(48px) grayscale(1) brightness(0.55) !important;
+  clip-path: inset(0) !important;
+}

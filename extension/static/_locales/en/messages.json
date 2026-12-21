@@ -1,0 +1,5 @@
+{
+  "name": { "message": "Steadfast: block adult content" },
+  "description": { "message": "Hides explicit images on your device, forces safe search and blocks adult sites. Nothing is uploaded." },
+  "action": { "message": "Steadfast" }
+}

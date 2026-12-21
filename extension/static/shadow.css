@@ -1,0 +1,13 @@
+img:not([data-sf="show"]),
+video:not([data-sf="show"]),
+image:not([data-sf="show"]),
+[data-sf-bg="wait"] {
+  filter: blur(26px) !important;
+  transition: none !important;
+}
+[data-sf][data-sf="hide"],
+[data-sf][data-sf="hold"],
+[data-sf-bg][data-sf-bg="hide"] {
+  filter: blur(48px) grayscale(1) brightness(0.55) !important;
+  clip-path: inset(0) !important;
+}

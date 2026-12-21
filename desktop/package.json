@@ -1,0 +1,91 @@
+{
+  "name": "steadfast-desktop",
+  "productName": "Steadfast",
+  "version": "0.1.0",
+  "description": "Blocks adult content on your computer and supports your recovery.",
+  "homepage": "https://github.com/islamdvd512-netizen/islam-ahmed",
+  "author": {
+    "name": "Steadfast"
+  },
+  "private": true,
+  "main": "dist/main/main.js",
+  "scripts": {
+    "build": "node scripts/clean.mjs && tsc -p tsconfig.main.json && tsc -p tsconfig.renderer.json && node scripts/copy-static.mjs",
+    "start": "npm run build && electron .",
+    "start:dry": "npm run build && cross-env STEADFAST_DRY_RUN=1 electron .",
+    "typecheck": "tsc -p tsconfig.main.json --noEmit && tsc -p tsconfig.renderer.json --noEmit",
+    "test": "vitest run",
+    "dist": "npm run build && electron-builder",
+    "daemon:dev": "npm run build && cross-env ELECTRON_RUN_AS_NODE=1 STEADFAST_DRY_RUN=1 STEADFAST_DATA_DIR=.dev-daemon STEADFAST_ENDPOINT=.dev-daemon/steadfast.sock electron dist/main/daemon/daemon.js"
+  },
+  "build": {
+    "appId": "app.steadfast.desktop",
+    "directories": {
+      "output": "release"
+    },
+    "productName": "Steadfast",
+    "files": [
+      "dist/main/**/*",
+      "dist/preload/**/*",
+      "dist/shared/**/*",
+      "dist/web/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.healthcare-fitness"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Utility",
+      "maintainer": "Steadfast",
+      "syncDesktopName": true
+    },
+    "asarUnpack": [
+      "dist/main/**",
+      "dist/shared/**",
+      "package.json"
+    ],
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": false,
+      "include": "build/installer.nsh"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "islamdvd512-netizen",
+        "repo": "islam-ahmed",
+        "releaseType": "draft"
+      }
+    ]
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "cross-env": "^10.1.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@vscode/sudo-prompt": "^9.3.2",
+    "electron-updater": "^6.8.11"
+  },
+  "overrides": {
+    "electron-updater": {
+      "semver": "^7.8.6"
+    }
+  },
+  "desktopName": "steadfast.desktop"
+}

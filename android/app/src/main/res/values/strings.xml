@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Steadfast</string>
+    <string name="admin_description">Keeps the family filter on, and stops it being removed without your partner.</string>
+
+    <string name="status_on">Protection is on</string>
+    <string name="status_off">Protection is off</string>
+    <string name="status_not_owner">Not set up yet</string>
+    <string name="on_title">What is covered</string>
+    <string name="days">Day %1$d</string>
+
+    <string name="setup_title">Set up</string>
+    <string name="setup_body">To lock the protection so it can\'t be uninstalled or switched off, Steadfast has to become this phone\'s device owner. Android only allows that once, from a computer, while no account is on the phone.</string>
+    <string name="setup_steps">1. On the phone: Settings → Accounts, and remove every account for now (Google, Samsung and others). You add them back afterwards.\n2. On the phone: turn on Developer options and USB debugging.\n3. Connect the phone to a computer with Android platform tools (adb), and run the command below.\n4. Open Steadfast again. USB debugging is turned off for you once protection is on.</string>
+    <string name="setup_command" translatable="false">adb shell dpm set-device-owner app.steadfast.android/.AdminReceiver</string>
+    <string name="copy">Copy</string>
+    <string name="copied">Copied</string>
+    <string name="setup_check">Check again</string>
+
+    <string name="settings_title">Before you turn it on</string>
+    <string name="dns_title">Family filter</string>
+    <string name="dns_cleanbrowsing">CleanBrowsing Family (also forces safe search)</string>
+    <string name="dns_cloudflare">Cloudflare for Families</string>
+    <string name="hide_browsers">Hide other browsers, so Chrome (which Steadfast locks down) is the only one</string>
+    <string name="code_title">Your partner\'s code</string>
+    <string name="code_body">Ask the person you trust to type a code here that you don\'t know. They keep it. It is the only way to turn protection off without their approval through the partner app.</string>
+    <string name="code_hint">Partner\'s code (at least 6 letters or numbers)</string>
+    <string name="code_repeat_hint">Type it again</string>
+    <string name="code_save">Save code</string>
+    <string name="code_saved">The partner\'s code is saved.</string>
+    <string name="code_mismatch">The two codes are different.</string>
+    <string name="code_short">The code needs at least 6 letters or numbers.</string>
+    <string name="turn_on">Turn protection on</string>
+    <string name="turn_on_needs_code">Save your partner\'s code first.</string>
+
+    <string name="on_dns_ok">Family DNS is on and locked.</string>
+    <string name="on_dns_bad">Family DNS isn\'t working yet. It\'s retried every 15 minutes.</string>
+    <string name="on_vpn">A VPN is running.</string>
+    <string name="on_proxy">A proxy is set on this network.</string>
+    <string name="on_hidden">%1$d apps hidden (VPNs and other browsers).</string>
+    <string name="on_locked">Uninstalling, erasing the phone, safe mode, new users, VPNs and DNS changes are blocked.</string>
+
+    <string name="off_title">Turn off</string>
+    <string name="off_body">Turning off needs your partner: their code, or their approval in the partner app.</string>
+    <string name="off_code_hint">Partner\'s code</string>
+    <string name="off_with_code">Turn off with the code</string>
+    <string name="off_wrong">That code isn\'t right.</string>
+    <string name="off_paused">Too many wrong codes. Try again after %1$s.</string>
+    <string name="off_ask">Ask my partner</string>
+    <string name="off_reason_hint">Why (your partner sees this)</string>
+    <string name="off_waiting">Waiting for your partner\'s answer.</string>
+    <string name="off_check">Check for an answer</string>
+    <string name="off_cancel">Cancel the request</string>
+    <string name="off_denied">Your partner said no, or the request ran out.</string>
+    <string name="off_refused">The approval couldn\'t be checked, so it wasn\'t used.</string>
+    <string name="off_done">Protection is off.</string>
+
+    <string name="cloud_title">Partner alerts</string>
+    <string name="cloud_body">Your partner is told if protection is turned off or something goes around it, and can approve turning it off from their own phone.</string>
+    <string name="cloud_server_hint">Partner server address (https://…)</string>
+    <string name="cloud_connect">Connect</string>
+    <string name="cloud_bad_server">That address doesn\'t look right. It must start with https://</string>
+    <string name="cloud_connected">Connected. Last check: %1$s</string>
+    <string name="cloud_never">not yet</string>
+    <string name="cloud_error">Couldn\'t reach the server: %1$s</string>
+    <string name="cloud_invite">Invite a partner</string>
+    <string name="cloud_invite_code">Give your partner this code: %1$s</string>
+    <string name="cloud_pending">Wants to be your partner: %1$s. Safety code %2$s. Check it matches the code on their screen.</string>
+    <string name="cloud_trust">Trust</string>
+    <string name="cloud_trust_needs_code">While protection is on, adding a partner needs the current partner\'s code above.</string>
+    <string name="cloud_trusted">Partner: %1$s (safety code %2$s)</string>
+    <string name="cloud_disconnect">Disconnect</string>
+    <string name="cloud_disconnect_locked">Disconnecting is only possible while protection is off.</string>
+
+    <string name="remove_title">Remove Steadfast</string>
+    <string name="remove_body">Gives up device owner and opens uninstall. Only possible while protection is off.</string>
+    <string name="remove_button">Remove</string>
+    <string name="remove_failed">Couldn\'t remove it. Try again.</string>
+    <string name="working">Working…</string>
+    <string name="other_language">العربية</string>
+</resources>

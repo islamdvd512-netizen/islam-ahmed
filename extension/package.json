@@ -1,0 +1,28 @@
+{
+  "name": "steadfast-extension",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser extension: hides explicit images on the device, forces safe search and blocks adult sites.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:test": "node scripts/build.mjs --test",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "e2e": "node scripts/e2e.cjs",
+    "package": "node scripts/build.mjs --zip"
+  },
+  "dependencies": {
+    "@tensorflow/tfjs": "^4.22.0",
+    "buffer": "^6.0.3",
+    "nsfwjs": "^4.4.0"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.63.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
